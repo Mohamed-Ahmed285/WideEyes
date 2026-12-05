@@ -2,7 +2,13 @@ import { Component, input } from '@angular/core';
 import { LucideIcon } from '@lucide/angular';
 import { Tone } from '../../../core/constants/palette';
 import { IconBadge } from '../icon-badge/icon-badge';
-
+export interface StatCardData {
+  label: string;
+  value: string;
+  caption: string;
+  icon: LucideIcon;
+  tone: Tone;
+}
 @Component({
   selector: 'app-stat-card',
   imports: [IconBadge],

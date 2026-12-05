@@ -17,10 +17,10 @@ const JUNE_EXPENSES: Expense[] = [
 ];
 
 const JUNE_INCOMES: Income[] = [
-  { id: 1, source: 'Studio North', category: 'Salary', amount: 5200, date: '2026-06-01', recurring: true },
-  { id: 2, source: 'Brand design project', category: 'Freelance', amount: 1200, date: '2026-06-12', recurring: false },
-  { id: 3, source: 'Savings interest', category: 'Interest', amount: 80, date: '2026-06-25', recurring: false },
-  { id: 4, source: 'Camera resale', category: 'Other', amount: 320, date: '2026-06-28', recurring: false },
+  { id: 1, source: 'Studio North', category: 'Salary', amount: 5200, date: '2026-06-01', paymentMethod: 'Bank transfer', recurring: true },
+  { id: 2, source: 'Brand design project', category: 'Freelance', amount: 1200, date: '2026-06-12', paymentMethod: 'Bank transfer', recurring: false },
+  { id: 3, source: 'Savings interest', category: 'Interest', amount: 80, date: '2026-06-25', paymentMethod: 'Bank transfer', recurring: false },
+  { id: 4, source: 'Camera resale', category: 'Other', amount: 320, date: '2026-06-28', paymentMethod: 'Bank transfer', recurring: false },
 ];
 
 // ---- Jan–May: generated so the chart totals match the design ----
@@ -39,13 +39,13 @@ function buildHistory() {
     );
   });
 
-  INCOME_TOTALS.forEach((total, i) => {
-    const m = pad(i + 1);
-    incomes.push(
-      { id: 100 + i * 2, source: 'Studio North', category: 'Salary', amount: 5200, date: `2026-${m}-01`, recurring: true },
-      { id: 101 + i * 2, source: 'Side income', category: 'Freelance', amount: total - 5200, date: `2026-${m}-15`, recurring: false },
-    );
-  });
+ INCOME_TOTALS.forEach((total, i) => {
+  const m = pad(i + 1);
+  incomes.push(
+    { id: 100 + i * 2, source: 'Studio North', category: 'Salary', amount: 5200, date: `2026-${m}-01`, paymentMethod: 'Bank transfer', recurring: true },
+    { id: 101 + i * 2, source: 'Side income', category: 'Freelance', amount: total - 5200, date: `2026-${m}-15`, paymentMethod: 'Bank transfer', recurring: false },
+  );
+});
 
   return { expenses, incomes };
 }

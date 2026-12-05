@@ -39,3 +39,37 @@ export function formatPercent(value: number): string {
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
   return `${sign}${Math.abs(value).toFixed(1)}%`;
 }
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** '2026-06' -> 'June' */
+export function monthName(ym: string): string {
+  return MONTHS[parts(ym)[1] - 1];
+}
+
+export function daysInMonth(ym: string): number {
+  const [y, m] = parts(ym);
+  return new Date(y, m, 0).getDate();
+}
+
+/** 1 -> '1st', 22 -> '22nd' */
+export function ordinal(n: number): string {
+  const suffix = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (suffix[(v - 20) % 10] || suffix[v] || suffix[0]);
+}
+
+/** '2026-06-01' -> '2026-07-01' (clamps to the end of shorter months) */
+export function addOneMonth(iso: string): string {
+  let [y, m, d] = parts(iso);
+  m += 1;
+  if (m === 13) { m = 1; y += 1; }
+  d = Math.min(d, new Date(y, m, 0).getDate());
+  return `${y}-${pad2(m)}-${pad2(d)}`;
+}
+
+/** '2026-07-01' -> 'July 1, 2026' */
+export function formatLongDay(iso: string): string {
+  const [y, m, d] = parts(iso);
+  return `${MONTHS[m - 1]} ${d}, ${y}`;
+}

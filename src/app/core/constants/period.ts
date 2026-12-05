@@ -1,0 +1,1 @@
+export const DEFAULT_MONTH = '2026-06';

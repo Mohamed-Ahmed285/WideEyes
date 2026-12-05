@@ -1,0 +1,107 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Income</h1>
+    <p class="page-sub">A home for every payday, side project, and little extra.</p>
+  </div>
+  <button type="button" class="btn btn--dark">
+    <svg lucidePlus [size]="16"></svg> Add Income
+  </button>
+</header>
+
+<section class="stats-3" aria-label="Income summary">
+  @for (c of cards(); track c.label) {
+  <app-stat-card [label]="c.label" [value]="c.value" [caption]="c.caption" [icon]="c.icon" [tone]="c.tone" />
+  }
+</section>
+
+<section class="panel">
+  <header class="panel__head">
+    <h2>Income history</h2>
+    <span class="hist-count">{{ filtered().length }} {{ filtered().length === 1 ? 'transaction' : 'transactions'
+      }}</span>
+  </header>
+
+  <label class="hist-search">
+    <svg lucideSearch [size]="16"></svg>
+    <input type="text" placeholder="Search income sources..." aria-label="Search income sources" [ngModel]="query()"
+      (ngModelChange)="onQuery($event)" />
+  </label>
+
+  <div class="hist-filters">
+    <p-select class="hist-select" [options]="monthOptions()" optionLabel="label" optionValue="value" [ngModel]="month()"
+      (ngModelChange)="onMonth($event)" />
+    <p-select class="hist-select" [options]="sourceOptions" optionLabel="label" optionValue="value" [ngModel]="source()"
+      (ngModelChange)="onSource($event)" />
+    <p-select class="hist-select" [options]="sortOptions" optionLabel="label" optionValue="value" [ngModel]="sort()"
+      (ngModelChange)="onSort($event)" />
+  </div>
+
+  <div class="hist hist--income">
+    <div class="hrow hrow--head">
+      <span>Source</span><span>Category</span><span>Date</span>
+      <span class="r">Amount</span><span class="r">Actions</span>
+    </div>
+
+    @for (i of rows(); track i.id) {
+    <div class="hrow">
+      <div class="hrow__main">
+        <app-icon-badge [icon]="i.icon" [tone]="i.tone" [size]="40" />
+        <div>
+          <strong>{{ i.source }}</strong>
+          <small class="hrow__sub">{{ i.category }} · {{ i.shortDate }}</small>
+          <small class="hrow__sub">{{ i.paymentMethod }}</small>
+        </div>
+      </div>
+      <span class="hrow__cat">{{ i.category }}</span>
+      <span class="hrow__date">{{ i.dateLabel }}</span>
+      <strong class="hrow__amount">{{ i.amount | money:2:true }}</strong>
+      <div class="hrow__actions">
+        <button type="button" aria-label="View income" (click)="onAction('view', i.id)"><svg lucideEye
+            [size]="16"></svg></button>
+        <button type="button" aria-label="Edit income" (click)="onAction('edit', i.id)"><svg lucidePencil
+            [size]="16"></svg></button>
+        <button type="button" aria-label="Delete income" (click)="onAction('delete', i.id)"><svg lucideTrash2
+            [size]="16"></svg></button>
+      </div>
+      <button type="button" class="hrow__kebab" aria-label="Row menu" (click)="onAction('menu', i.id)">
+        <svg lucideEllipsisVertical [size]="18"></svg>
+      </button>
+    </div>
+    } @empty {
+    <p class="hist-empty">No income matches your filters.</p>
+    }
+  </div>
+
+  <app-pagination [(page)]="page" [pageSize]="pageSize" [total]="filtered().length" />
+
+  <p class="hist-note">
+    {{ totalLabel() }}: {{ monthTotal() | money:2 }} · View details, edit or delete with the row actions.
+  </p>
+</section>
+
+@if (steady().rows.length) {
+<section class="panel" style="margin-top: 24px">
+  <header class="panel__head">
+    <h2>Your steady income</h2>
+    <a class="link" href="#" (click)="$event.preventDefault()">Manage recurring</a>
+  </header>
+
+  @for (r of steady().rows; track r.id) {
+  <div class="steady__row">
+    <app-icon-badge [icon]="r.icon" [tone]="r.tone" [size]="44" />
+    <div class="steady__info">
+      <strong>{{ r.title }}</strong>
+      <small>{{ r.category }} · {{ r.schedule }}</small>
+    </div>
+    <div class="steady__amount">
+      <strong>{{ r.amount | money }}</strong>
+      <span class="chip">Recurring</span>
+    </div>
+  </div>
+  }
+
+  <p class="note steady__note">
+    Next expected: {{ steady().nextLabel }}. Recurring income is included in your monthly total, not added on top.
+  </p>
+</section>
+}

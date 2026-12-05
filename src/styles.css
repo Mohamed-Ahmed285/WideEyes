@@ -299,3 +299,193 @@ body {
     width: 100%;
   }
 }
+
+/* ---------- Shared: 3-card stat row ---------- */
+.stats-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.link {
+  color: var(--we-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.r {
+  text-align: right;
+}
+
+/* ---------- Shared: history panels (Expenses / Income) ---------- */
+.hist-count {
+  font-size: 12px;
+  color: var(--we-muted);
+}
+
+.hist-search {
+  position: relative;
+  display: block;
+  margin: 20px 0 14px;
+}
+
+.hist-search svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.hist-search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--we-border);
+  border-radius: 8px;
+  outline: none;
+  font: 400 14px var(--font-body);
+  color: var(--we-ink);
+}
+
+.hist-search input:focus {
+  border-color: var(--we-ink);
+}
+
+.hist-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.hist-select {
+  --p-select-border-radius: 8px;
+  --p-select-border-color: var(--we-border);
+  --p-select-padding-x: 0.9rem;
+  --p-select-padding-y: 0.5rem;
+  font-size: 13px;
+}
+
+.hist-select .p-select-label {
+  font-size: 13px;
+}
+
+.hist {
+  --cols: minmax(0, 1fr) 150px 110px 140px 110px 96px;
+}
+
+.hist--income {
+  --cols: minmax(0, 1fr) 150px 120px 120px 96px;
+}
+
+.hrow {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--we-border);
+  font-size: 13px;
+}
+
+.hrow--head {
+  padding: 12px 0;
+  font-size: 12px;
+  color: var(--we-muted);
+}
+
+.hrow__main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hrow__main strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.hrow__sub {
+  display: none;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--we-muted);
+}
+
+.hrow__cat, .hrow__date, .hrow__method {
+  color: var(--we-muted);
+}
+
+.hrow__amount {
+  text-align: right;
+  font-size: 13.5px;
+}
+
+.hrow__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.hrow__actions button, .hrow__kebab {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--we-ink);
+}
+
+.hrow__kebab {
+  display: none;
+}
+
+.hist-empty {
+  padding: 40px 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--we-muted);
+}
+
+.hist-note {
+  margin: 18px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--we-muted);
+}
+
+@media (max-width: 639px) {
+  .stats-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stats-3> :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .hist, .hist--income {
+    --cols: minmax(0, 1fr) auto auto;
+  }
+
+  .hrow--head, .hrow__cat, .hrow__date, .hrow__method, .hrow__actions {
+    display: none;
+  }
+
+  .hrow__sub {
+    display: block;
+  }
+
+  .hrow__kebab {
+    display: grid;
+  }
+}

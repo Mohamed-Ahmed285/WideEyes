@@ -1,0 +1,94 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Expenses</h1>
+    <p class="page-sub">Every little thing, all in one place. Know where it goes.</p>
+  </div>
+  <button type="button" class="btn btn--dark">
+    <svg lucidePlus [size]="16"></svg> Add Expense
+  </button>
+</header>
+
+<section class="stats-3" aria-label="Expense summary">
+  @for (c of cards(); track c.label) {
+  <app-stat-card [label]="c.label" [value]="c.value" [caption]="c.caption" [icon]="c.icon" [tone]="c.tone" />
+  }
+</section>
+
+<section class="panel">
+  <header class="panel__head">
+    <h2>Expense history</h2>
+    <span class="hist-count">{{ filtered().length }} {{ filtered().length === 1 ? 'transaction' : 'transactions'
+      }}</span>
+  </header>
+
+  <label class="hist-search">
+    <svg lucideSearch [size]="16"></svg>
+    <input type="text" placeholder="Search expenses..." aria-label="Search expenses" [ngModel]="query()"
+      (ngModelChange)="onQuery($event)" />
+  </label>
+
+  <div class="hist-filters">
+    <p-select class="hist-select" [options]="monthOptions()" optionLabel="label" optionValue="value" [ngModel]="month()"
+      (ngModelChange)="onMonth($event)" />
+    <p-select class="hist-select" [options]="categoryOptions" optionLabel="label" optionValue="value"
+      [ngModel]="category()" (ngModelChange)="onCategory($event)" />
+    <p-select class="hist-select" [options]="amountOptions" optionLabel="label" optionValue="value"
+      [ngModel]="amountRange()" (ngModelChange)="onAmount($event)" />
+    <p-select class="hist-select" [options]="sortOptions" optionLabel="label" optionValue="value" [ngModel]="sort()"
+      (ngModelChange)="onSort($event)" />
+  </div>
+
+  <div class="hist">
+    <div class="hrow hrow--head">
+      <span>Transaction</span><span>Category</span><span>Date</span><span>Payment method</span>
+      <span class="r">Amount</span><span class="r">Actions</span>
+    </div>
+
+    @for (e of rows(); track e.id) {
+    <div class="hrow">
+      <div class="hrow__main">
+        <app-icon-badge [icon]="e.icon" [tone]="e.tone" [size]="40" />
+        <div>
+          <strong>{{ e.title }}</strong>
+          <small class="hrow__sub">{{ e.category }} · {{ e.shortDate }}</small>
+          <small class="hrow__sub">{{ e.paymentMethod }}</small>
+        </div>
+      </div>
+      <span class="hrow__cat">{{ e.category }}</span>
+      <span class="hrow__date">{{ e.dateLabel }}</span>
+      <span class="hrow__method">{{ e.paymentMethod }}</span>
+      <strong class="hrow__amount">{{ -e.amount | money:2 }}</strong>
+      <div class="hrow__actions">
+        <button type="button" aria-label="View expense" (click)="onAction('view', e.id)"><svg lucideEye
+            [size]="16"></svg></button>
+        <button type="button" aria-label="Edit expense" (click)="onAction('edit', e.id)"><svg lucidePencil
+            [size]="16"></svg></button>
+        <button type="button" aria-label="Delete expense" (click)="onAction('delete', e.id)"><svg lucideTrash2
+            [size]="16"></svg></button>
+      </div>
+      <button type="button" class="hrow__kebab" aria-label="Row menu" (click)="onAction('menu', e.id)">
+        <svg lucideEllipsisVertical [size]="18"></svg>
+      </button>
+    </div>
+    } @empty {
+    <p class="hist-empty">No expenses match your filters.</p>
+    }
+  </div>
+
+  <app-pagination [(page)]="page" [pageSize]="pageSize" [total]="filtered().length" />
+
+  <p class="hist-note">
+    {{ totalLabel() }}: {{ monthTotal() | money:2 }} · Select the eye to view, pencil to edit, or bin to delete.
+    On mobile, use the row menu.
+  </p>
+</section>
+
+@if (insight(); as ins) {
+<section class="insight">
+  <h2>Your spending, in perspective</h2>
+  <p>{{ ins.lead }}</p>
+  @if (ins.trend) {
+  <p class="muted">{{ ins.trend }}</p>
+  }
+</section>
+}

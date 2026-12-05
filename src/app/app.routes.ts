@@ -38,6 +38,16 @@ export const routes: Routes = [
         title: 'Dashboard · Wide Eyes',
         loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard),
       },
+      {
+        path: 'expenses',
+        title: 'Expenses · Wide Eyes',
+        loadComponent: () => import('./pages/expenses-page/expenses-page').then(m => m.ExpensesPage),
+      },
+      {
+        path: 'income',
+        title: 'Income · Wide Eyes',
+        loadComponent: () => import('./pages/income-page/income-page').then(m => m.IncomePage),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

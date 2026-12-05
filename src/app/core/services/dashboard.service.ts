@@ -5,6 +5,8 @@ import { AuthService } from './auth.service';
 import { ExpenseService } from './expense.service';
 import { GoalService } from './goal.service';
 import { IncomeService } from './income.service';
+import { DEFAULT_MONTH } from '../constants/period';
+
 
 // Mock account figures until savings tracking exists
 const ACCOUNT = { openingBalance: 10000, totalSavings: 9600, movedToSavings: 1460 };
@@ -17,7 +19,7 @@ export class DashboardService {
   private readonly auth = inject(AuthService);
 
   /** Selected month (YYYY-MM). The month picker will change this later. */
-  readonly month = signal('2026-06');
+  readonly month = signal(DEFAULT_MONTH);
   readonly monthLabel = computed(() => formatMonth(this.month()));
   readonly monthName = computed(() => this.monthLabel().split(' ')[0]);
   readonly year = computed(() => this.month().slice(0, 4));
