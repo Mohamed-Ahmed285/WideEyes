@@ -1,0 +1,40 @@
+<div class="auth-shell">
+  <aside class="auth-brand">
+    <a routerLink="/auth/login" class="logo">wide eyes.</a>
+
+    <div class="eyes" aria-hidden="true">
+      <div class="eye"><span class="pupil"></span></div>
+      <div class="eye"><span class="pupil"></span></div>
+    </div>
+
+    <h2 class="brand-headline">A fresh look at<br />your finances.</h2>
+    <p class="brand-copy">See where your money goes. Make room for where you want to go.</p>
+
+    <ul class="brand-points">
+      <li><span class="dot dot--purple"><svg lucideChartPie [size]="15"></svg></span>A clearer view of the everyday</li>
+      <li><span class="dot dot--yellow"><svg lucideTarget [size]="15"></svg></span>Small steps towards bigger things
+      </li>
+      <li><span class="dot dot--green"><svg lucideLock [size]="15"></svg></span>Your finances, for your eyes only</li>
+    </ul>
+
+    <small class="copyright">© {{ year }} Wide Eyes. All rights reserved.</small>
+  </aside>
+
+  <main class="auth-main">
+    <header class="auth-topbar">
+      <a routerLink="/auth/login" class="logo logo--compact">wide eyes.</a>
+      <span class="tagline">See where your money goes.</span>
+      <a href="#" class="help" (click)="$event.preventDefault()">Need help?</a>
+    </header>
+
+    <section class="auth-content">
+      <router-outlet />
+    </section>
+
+    <footer class="auth-footer">
+      <a href="#" (click)="$event.preventDefault()">Privacy</a>
+      <span>·</span>
+      <a href="#" (click)="$event.preventDefault()">Terms</a>
+    </footer>
+  </main>
+</div>

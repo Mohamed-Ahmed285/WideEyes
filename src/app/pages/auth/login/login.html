@@ -1,0 +1,49 @@
+<div class="we-card">
+  <div class="we-badge we-badge--yellow" aria-hidden="true"><svg lucideHand [size]="20"></svg></div>
+  <h1 class="we-title">Welcome back</h1>
+  <p class="we-subtitle">Your money, right where you left it.</p>
+
+  <form class="we-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="we-field">
+      <label class="we-label" for="email">Email address</label>
+      <input pInputText id="email" type="email" formControlName="email" autocomplete="email"
+        placeholder="you@email.com" />
+      @if (f.email.touched && f.email.invalid) {
+      <small class="we-error">
+        @if (f.email.hasError('required')) { Email is required. }
+        @else { Enter a valid email address. }
+      </small>
+      }
+    </div>
+
+    <div class="we-field">
+      <label class="we-label" for="password">Password</label>
+      <p-password inputId="password" formControlName="password" [feedback]="false" [toggleMask]="true"
+        placeholder="Enter your password">
+        <ng-template #showicon let-onClick="onClick">
+          <svg lucideEyeOff class="we-eye" [size]="18" (click)="onClick()"></svg>
+        </ng-template>
+        <ng-template #hideicon let-onClick="onClick">
+          <svg lucideEye class="we-eye" [size]="18" (click)="onClick()"></svg>
+        </ng-template>
+      </p-password>
+      @if (f.password.touched && f.password.invalid) {
+      <small class="we-error">Password is required.</small>
+      }
+    </div>
+
+    <div class="we-row">
+      <div class="we-check">
+        <p-checkbox inputId="remember" formControlName="remember" [binary]="true" />
+        <label for="remember">Remember me</label>
+      </div>
+      <a class="we-link" routerLink="/auth/forgot-password">Forgot password?</a>
+    </div>
+
+    <p-button type="submit" label="Login" [loading]="loading()" />
+  </form>
+
+  <p class="we-switch">
+    New to Wide Eyes? <a class="we-link" routerLink="/auth/register">Create an account</a>
+  </p>
+</div>

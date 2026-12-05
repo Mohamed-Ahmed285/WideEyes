@@ -1,0 +1,92 @@
+<div class="we-card">
+  <div class="we-badge we-badge--purple" aria-hidden="true"><svg lucideSparkles [size]="20"></svg></div>
+  <h1 class="we-title">Create your account</h1>
+  <p class="we-subtitle">A little clarity is a great place to start.</p>
+
+  <form class="we-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="we-field">
+      <label class="we-label" for="fullName">Full name</label>
+      <input pInputText id="fullName" formControlName="fullName" autocomplete="name" placeholder="Your full name" />
+      @if (f.fullName.touched && f.fullName.invalid) {
+      <small class="we-error">
+        @if (f.fullName.hasError('required')) { Full name is required. }
+        @else { Name must be at least 2 characters. }
+      </small>
+      }
+    </div>
+
+    <div class="we-field">
+      <label class="we-label" for="email">Email address</label>
+      <input pInputText id="email" type="email" formControlName="email" autocomplete="email"
+        placeholder="you@email.com" />
+      @if (f.email.touched && f.email.invalid) {
+      <small class="we-error">
+        @if (f.email.hasError('required')) { Email is required. }
+        @else { Enter a valid email address. }
+      </small>
+      }
+    </div>
+
+    <div class="we-field">
+      <label class="we-label" for="password">Password</label>
+      <p-password inputId="password" formControlName="password" [feedback]="false" [toggleMask]="true"
+        placeholder="Create a strong password">
+        <ng-template #showicon let-onClick="onClick">
+          <svg lucideEyeOff class="we-eye" [size]="18" (click)="onClick()"></svg>
+        </ng-template>
+        <ng-template #hideicon let-onClick="onClick">
+          <svg lucideEye class="we-eye" [size]="18" (click)="onClick()"></svg>
+        </ng-template>
+      </p-password>
+      @if (f.password.touched && f.password.invalid) {
+      <small class="we-error">
+        @if (f.password.hasError('required')) { Password is required. }
+        @else { Use at least 8 characters, with a number and a symbol. }
+      </small>
+      } @else {
+      <small class="we-hint">At least 8 characters, with a number and a symbol.</small>
+      }
+    </div>
+
+    <div class="we-field">
+      <label class="we-label" for="confirmPassword">Confirm password</label>
+      <p-password inputId="confirmPassword" formControlName="confirmPassword" [feedback]="false" [toggleMask]="true"
+        placeholder="Re-enter your password">
+        <ng-template #showicon let-onClick="onClick">
+          <svg lucideEyeOff class="we-eye" [size]="18" (click)="onClick()"></svg>
+        </ng-template>
+        <ng-template #hideicon let-onClick="onClick">
+          <svg lucideEye class="we-eye" [size]="18" (click)="onClick()"></svg>
+        </ng-template>
+      </p-password>
+
+      @if (f.confirmPassword.touched) {
+      @if (f.confirmPassword.hasError('required')) {
+      <small class="we-error">Please confirm your password.</small>
+      } @else if (form.hasError('mismatch')) {
+      <small class="we-error">Passwords don't match.</small>
+      }
+      }
+    </div>
+
+    <div class="we-field">
+      <div class="we-check">
+        <p-checkbox inputId="agree" formControlName="agree" [binary]="true" />
+        <label for="agree">
+          I agree to the
+          <a class="we-link" href="#" (click)="$event.preventDefault()">Terms of Service</a> and
+          <a class="we-link" href="#" (click)="$event.preventDefault()">Privacy Policy</a>.
+        </label>
+      </div>
+      @if (f.agree.touched && f.agree.invalid) {
+      <small class="we-error">Please accept the terms to continue.</small>
+      }
+    </div>
+
+    <p-button type="submit" label="Create Account" [loading]="loading()" />
+  </form>
+
+  <p class="we-switch">
+    Already have an account? <a class="we-link" routerLink="/auth/login">Login</a>
+  </p>
+</div>
