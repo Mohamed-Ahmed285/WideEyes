@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
 import { AuthLayout } from './layout/auth-layout/auth-layout';
+import { AppShell } from './layout/app-shell/app-shell';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'auth/login' },
+  { path: '', pathMatch: 'full', redirectTo: 'dashboard' }, // becomes the landing page later
   {
     path: 'auth',
     component: AuthLayout,
@@ -27,8 +29,16 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'dashboard',
-    loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard),
+    path: '',
+    component: AppShell,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: 'dashboard',
+        title: 'Dashboard · Wide Eyes',
+        loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard),
+      },
+    ],
   },
-  { path: '**', redirectTo: 'auth/login' },
+  { path: '**', redirectTo: 'dashboard' },
 ];

@@ -1,1 +1,149 @@
-<p>dashboard works!</p>
+<header class="page-head">
+  <div>
+    <h1 class="page-title">{{ greeting() }}, {{ firstName() }}.</h1>
+    <p class="page-sub">A clearer view of your money. A little more peace of mind.</p>
+  </div>
+  <button type="button" class="btn btn--dark">
+    <svg lucidePlus [size]="16"></svg> Add Transaction
+  </button>
+</header>
+
+<div class="toolbar">
+  <button type="button" class="btn btn--ghost">
+    <svg lucideCalendar [size]="16"></svg> {{ monthLabel() }}
+  </button>
+  <span class="note">All amounts in USD</span>
+</div>
+
+<section class="stats" aria-label="Summary">
+  @for (c of cards(); track c.label) {
+  <app-stat-card [label]="c.label" [value]="c.value" [caption]="c.caption" [icon]="c.icon" [tone]="c.tone" />
+  }
+</section>
+
+<div class="grid">
+  <section class="panel">
+    <header class="panel__head">
+      <h2>Income vs Expenses</h2>
+      <strong class="year">{{ year() }}</strong>
+    </header>
+    <ul class="legend">
+      <li><i class="dot tone-green"></i>Income</li>
+      <li><i class="dot tone-purple"></i>Expenses</li>
+    </ul>
+    <p-chart type="bar" [data]="barData()" [options]="barOptions" height="260px" />
+    <p class="note chart-note">
+      You spent {{ stats().spentPercent }}% of your income in {{ monthName() }}. A little room to breathe.
+    </p>
+  </section>
+
+  <section class="panel donut-panel">
+    <header class="panel__head">
+      <h2>Spending by category</h2>
+      <strong class="year">{{ monthName() }}</strong>
+    </header>
+    <div class="donut">
+      <p-chart type="doughnut" [data]="donutData()" [options]="donutOptions" width="220px" height="220px" />
+      <div class="donut__center">
+        <strong>{{ stats().expense | money }}</strong>
+        <span>TOTAL SPENT</span>
+      </div>
+    </div>
+    <ul class="cats">
+      @for (c of categories(); track c.name) {
+      <li>
+        <i class="dot" [style.background]="c.color"></i>
+        <span class="cats__name">{{ c.name }}</span>
+        <span class="cats__amount">{{ c.amount | money }}</span>
+        <span class="cats__pct">{{ c.percent }}%</span>
+      </li>
+      }
+    </ul>
+  </section>
+
+  <section class="panel activity">
+    <h2 class="activity__title">Monthly financial activity</h2>
+    <dl class="activity__grid">
+      <div>
+        <dt>Opening balance</dt>
+        <dd>{{ stats().opening | money }}</dd>
+      </div>
+      <div>
+        <dt>Net income after expenses</dt>
+        <dd>{{ stats().net | money:0:true }}</dd>
+      </div>
+      <div>
+        <dt>Moved to savings</dt>
+        <dd>{{ -stats().saved | money }}</dd>
+      </div>
+      <div>
+        <dt>Available balance</dt>
+        <dd>{{ stats().balance | money }}</dd>
+      </div>
+    </dl>
+    <p class="note activity__foot">
+      {{ stats().count }} transactions recorded · {{ stats().savedRate | number: '1.1-1' }}% of income saved
+    </p>
+  </section>
+</div>
+
+<section class="panel recent">
+  <header class="panel__head">
+    <h2>Recent transactions</h2>
+    <a class="link" href="#" (click)="$event.preventDefault()">View All</a>
+  </header>
+
+  <div class="tx">
+    <div class="tx__row tx__row--head">
+      <span>Transaction</span><span>Category</span><span>Date</span><span class="r">Amount</span><span>Type</span>
+    </div>
+    @for (t of recent(); track t.id) {
+    <div class="tx__row">
+      <div class="tx__main">
+        <app-icon-badge [icon]="t.icon" [tone]="t.tone" [size]="40" />
+        <div>
+          <strong>{{ t.title }}</strong>
+          <small class="tx__sub">{{ t.category }} · {{ t.shortDate }}</small>
+        </div>
+      </div>
+      <span class="tx__cat">{{ t.category }}</span>
+      <span class="tx__date">{{ t.dateLabel }}</span>
+      <strong class="tx__amount">{{ t.amount | money:2:true }}</strong>
+      <span class="tx__type">{{ t.type === 'income' ? 'Income' : 'Expense' }}</span>
+    </div>
+    }
+  </div>
+</section>
+
+<div class="section-head">
+  <h2>Small steps. Real progress.</h2>
+  <a class="link" href="#" (click)="$event.preventDefault()">View Goals</a>
+</div>
+
+<section class="goals">
+  @for (g of goals(); track g.id) {
+  <article class="panel goal">
+    <div class="goal__top">
+      <app-icon-badge [icon]="g.iconComponent" [tone]="g.tone" [size]="40" />
+      <div>
+        <h3>{{ g.name }}</h3>
+        <small>Due {{ g.dueLabel }}</small>
+      </div>
+      <button type="button" class="goal__menu" aria-label="Goal options">
+        <svg lucideEllipsis [size]="18"></svg>
+      </button>
+    </div>
+    <div class="goal__amount">
+      <strong>{{ g.currentAmount | money }}</strong>
+      <span>{{ g.percent }}%</span>
+    </div>
+    <div class="bar"><span [class]="'tone-' + g.tone" [style.width.%]="g.percent"></span></div>
+    <div class="goal__foot">
+      <span>of {{ g.targetAmount | money }} target</span>
+      <span>{{ g.remaining | money }} to go</span>
+    </div>
+  </article>
+  }
+</section>
+
+<p class="privacy"><svg lucideLock [size]="14"></svg> Your finances, for your eyes only.</p>

@@ -1,1 +1,60 @@
-<p>app-shell works!</p>
+<div class="shell">
+  <aside class="sidebar">
+    <a routerLink="/dashboard" class="sidebar__logo" aria-label="Wide Eyes home">
+      <span class="logo-full">wide eyes.</span>
+      <span class="logo-mark"><svg lucideEye [size]="22"></svg></span>
+    </a>
+
+    <nav class="sidebar__nav" aria-label="Main">
+      @for (item of nav; track item.path) {
+      <a class="nav-link" [routerLink]="item.path" routerLinkActive="is-active" [attr.aria-label]="item.label">
+        <svg [lucideIcon]="item.icon" [size]="18"></svg>
+        <span class="nav-link__label">{{ item.label }}</span>
+      </a>
+      }
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="promo">
+        <span class="promo__badge"><svg lucideSparkles [size]="16"></svg></span>
+        <strong>A little clarity, every day.</strong>
+        <p>Your next good money habit starts here.</p>
+      </div>
+      <button type="button" class="logout" (click)="logout()">
+        <svg lucideLogOut [size]="18"></svg>
+        <span>Log out</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <a routerLink="/dashboard" class="topbar__logo">wide eyes.</a>
+      <h2 class="topbar__title">{{ pageTitle() }}</h2>
+
+      <div class="topbar__actions">
+        <button type="button" class="icon-btn" aria-label="Notifications">
+          <svg lucideBell [size]="20"></svg>
+        </button>
+        <button type="button" class="user-chip" aria-label="Account menu">
+          <span class="avatar">{{ initials() }}</span>
+          <span class="user-chip__name">{{ user()?.name }}</span>
+          <svg lucideChevronDown class="user-chip__chevron" [size]="16"></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Mobile">
+    @for (item of nav; track item.path) {
+    <a class="tab" [routerLink]="item.path" routerLinkActive="is-active">
+      <svg [lucideIcon]="item.icon" [size]="20"></svg>
+      <span>{{ item.short }}</span>
+    </a>
+    }
+  </nav>
+</div>

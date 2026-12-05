@@ -1,8 +1,126 @@
-import { Component } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { UIChart } from 'primeng/chart';
+import {
+  LucideArrowDownLeft, LucideArrowUpRight, LucideCalendar, LucideEllipsis,
+  LucideIcon, LucideLock, LucidePiggyBank, LucidePlus, LucideWallet,
+} from '@lucide/angular';
+import { findCategory, GOAL_ICONS } from '../../core/constants/categories';
+import { Tone, TONE_HEX } from '../../core/constants/palette';
+import { DashboardService } from '../../core/services/dashboard.service';
+import { IconBadge } from '../../shared/components/icon-badge/icon-badge';
+import { StatCard } from '../../shared/components/stat-card/stat-card';
+import { MoneyPipe, formatMoney } from '../../shared/pipes/money.pipe';
+import { formatDay, formatPercent } from '../../shared/utils/date.utils';
+
+interface StatCardData {
+  label: string;
+  value: string;
+  caption: string;
+  icon: LucideIcon;
+  tone: Tone;
+}
 
 @Component({
   selector: 'app-dashboard',
-  imports: [],
+  imports: [
+    DecimalPipe, MoneyPipe, UIChart, IconBadge, StatCard,
+    LucidePlus, LucideCalendar, LucideEllipsis, LucideLock,
+  ],
   templateUrl: './dashboard.html',
+  styleUrl: './dashboard.css',
 })
-export class Dashboard {}
+export class Dashboard {
+  private readonly dash = inject(DashboardService);
+
+  protected readonly greeting = this.dash.greeting;
+  protected readonly firstName = this.dash.firstName;
+  protected readonly monthLabel = this.dash.monthLabel;
+  protected readonly monthName = this.dash.monthName;
+  protected readonly year = this.dash.year;
+  protected readonly stats = this.dash.stats;
+
+  protected readonly cards = computed<StatCardData[]>(() => {
+    const s = this.dash.stats();
+    return [
+      { label: 'Total Balance', value: formatMoney(s.balance), caption: `Available · ${formatMoney(s.balanceChange, 0, true)} this month`, icon: LucideWallet, tone: 'yellow' },
+      { label: 'Total Income', value: formatMoney(s.income), caption: `${formatPercent(s.incomeChange)} vs last month`, icon: LucideArrowDownLeft, tone: 'green' },
+      { label: 'Total Expenses', value: formatMoney(s.expense), caption: `${formatPercent(s.expenseChange)} vs last month`, icon: LucideArrowUpRight, tone: 'purple' },
+      { label: 'Total Savings', value: formatMoney(s.savings), caption: `${formatMoney(s.saved, 0, true)} saved this month`, icon: LucidePiggyBank, tone: 'peach' },
+    ];
+  });
+
+  // ---------- Income vs Expenses (bar) ----------
+  protected readonly barData = computed(() => {
+    const series = this.dash.series();
+    return {
+      labels: series.map(p => p.label),
+      datasets: [
+        { label: 'Income', data: series.map(p => p.income), backgroundColor: TONE_HEX.green, borderRadius: 3, borderSkipped: false },
+        { label: 'Expenses', data: series.map(p => p.expense), backgroundColor: TONE_HEX.purple, borderRadius: 3, borderSkipped: false },
+      ],
+    };
+  });
+
+  protected readonly barOptions = {
+    maintainAspectRatio: false,
+    categoryPercentage: 0.55,
+    barPercentage: 0.9,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: {
+          color: '#6b6b76',
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          font: (ctx: any) => ({ size: 11, weight: ctx.index === ctx.chart.data.labels.length - 1 ? 'bold' : 'normal' }),
+        },
+      },
+      y: {
+        min: 0,
+        suggestedMax: 8000,
+        grid: { color: '#ececec' },
+        border: { display: false },
+        ticks: {
+          stepSize: 2000,
+          color: '#6b6b76',
+          font: { size: 11 },
+          callback: (v: string | number) => (Number(v) === 0 ? '$0' : `$${Number(v) / 1000}k`),
+        },
+      },
+    },
+  };
+
+  // ---------- Spending by category (donut) ----------
+  protected readonly categories = computed(() =>
+    this.dash.categories().map(c => ({ ...c, color: TONE_HEX[findCategory(c.name).tone] })),
+  );
+
+  protected readonly donutData = computed(() => {
+    const cats = this.categories();
+    return {
+      labels: cats.map(c => c.name),
+      datasets: [{ data: cats.map(c => c.amount), backgroundColor: cats.map(c => c.color), borderWidth: 2, borderColor: '#fff' }],
+    };
+  });
+
+  protected readonly donutOptions = {
+    maintainAspectRatio: false,
+    cutout: '72%',
+    plugins: { legend: { display: false } },
+  };
+
+  // ---------- Recent transactions & goals ----------
+  protected readonly recent = computed(() =>
+    this.dash.recent().map(t => {
+      const meta = findCategory(t.category);
+      const day = formatDay(t.date);
+      return { ...t, icon: meta.icon, tone: meta.tone, dateLabel: day, shortDate: day.slice(0, 6) };
+    }),
+  );
+
+  protected readonly goals = computed(() =>
+    this.dash.goals().map(g => ({ ...g, iconComponent: GOAL_ICONS[g.icon], dueLabel: formatDay(g.dueDate) })),
+  );
+}

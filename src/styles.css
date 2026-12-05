@@ -11,6 +11,9 @@
   --we-green: #a5e9a5;
   --we-peach: #ffb396;
   --we-danger: #d93025;
+  --we-surface: #f6f6f4;
+  --we-pink: #ff9aa8;
+  --we-blue: #9ccbec;
   --font-heading: 'Manrope', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
 }
@@ -179,4 +182,120 @@ body {
   right: 14px;
   transform: translateY(-50%);
   cursor: pointer;
+}
+
+
+.tone-purple {
+  background: var(--we-purple);
+}
+
+.tone-yellow {
+  background: var(--we-yellow);
+}
+
+.tone-green {
+  background: var(--we-green);
+}
+
+.tone-peach {
+  background: var(--we-peach);
+}
+
+.tone-pink {
+  background: var(--we-pink);
+}
+
+.tone-blue {
+  background: var(--we-blue);
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--we-border);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel__head h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.page-sub {
+  margin: 8px 0 0;
+  color: var(--we-muted);
+  font-size: 14px;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--we-muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font: 600 14px var(--font-body);
+  cursor: pointer;
+}
+
+.btn--dark {
+  background: var(--we-ink);
+  color: #fff;
+}
+
+.btn--dark:hover {
+  background: #2b2b2b;
+}
+
+.btn--ghost {
+  background: #fff;
+  border-color: var(--we-border);
+  color: var(--we-ink);
+}
+
+@media (max-width: 639px) {
+  .page-title {
+    font-size: 28px;
+  }
+
+  .page-head {
+    flex-direction: column;
+  }
+
+  .page-head .btn {
+    width: 100%;
+  }
 }

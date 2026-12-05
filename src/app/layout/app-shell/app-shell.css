@@ -1,0 +1,285 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--we-surface);
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 16px 24px;
+  background: #fff;
+  border-right: 1px solid var(--we-border);
+}
+
+.sidebar__logo {
+  display: block;
+  padding: 0 12px 32px;
+  text-decoration: none;
+  color: var(--we-ink);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+
+.logo-mark {
+  display: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--we-yellow);
+  place-items: center;
+}
+
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--we-ink);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: var(--we-surface);
+}
+
+.nav-link.is-active {
+  background: var(--we-lavender);
+  font-weight: 600;
+}
+
+.sidebar__footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.promo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--we-surface);
+  font-size: 12px;
+}
+
+.promo strong {
+  font-size: 13px;
+}
+
+.promo p {
+  margin: 0;
+  color: var(--we-muted);
+  line-height: 1.5;
+}
+
+.promo__badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--we-yellow);
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+
+.logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 64px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid var(--we-border);
+}
+
+.topbar__logo {
+  display: none;
+  text-decoration: none;
+  color: var(--we-ink);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+
+.topbar__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--we-yellow);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.content {
+  padding: 32px 32px 48px;
+}
+
+.tabbar {
+  display: none;
+}
+
+/* ---------- Tablet: icon rail ---------- */
+@media (max-width: 1023px) {
+  .shell {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+
+  .sidebar {
+    align-items: center;
+    padding: 24px 16px;
+  }
+
+  .sidebar__logo {
+    padding: 0 0 36px;
+  }
+
+  .logo-full, .nav-link__label, .sidebar__footer {
+    display: none;
+  }
+
+  .logo-mark {
+    display: grid;
+  }
+
+  .nav-link {
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .topbar {
+    padding: 0 24px;
+  }
+
+  .content {
+    padding: 24px;
+  }
+}
+
+/* ---------- Mobile: top bar + bottom tabs ---------- */
+@media (max-width: 639px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    padding: 0 20px;
+  }
+
+  .topbar__logo {
+    display: block;
+  }
+
+  .topbar__title, .user-chip__name, .user-chip__chevron {
+    display: none;
+  }
+
+  .content {
+    padding: 24px 20px 104px;
+  }
+
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0 14px;
+    background: #fff;
+    border-top: 1px solid var(--we-border);
+  }
+
+  .tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--we-ink);
+    text-decoration: none;
+  }
+
+  .tab.is-active {
+    font-weight: 700;
+  }
+}
