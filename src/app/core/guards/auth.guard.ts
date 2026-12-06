@@ -7,3 +7,10 @@ export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
   return auth.isLoggedIn() ? true : router.createUrlTree(['/auth/login']);
 };
+
+/** For the public landing page: people who are already logged in go straight to the dashboard. */
+export const landingGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  return auth.isLoggedIn() ? router.createUrlTree(['/dashboard']) : true;
+};

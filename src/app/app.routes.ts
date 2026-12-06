@@ -1,10 +1,16 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
 import { AuthLayout } from './layout/auth-layout/auth-layout';
 import { AppShell } from './layout/app-shell/app-shell';
+import { authGuard, landingGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'dashboard' }, // becomes the landing page later
+{
+    path: '',
+    pathMatch: 'full',
+    title: 'Wide Eyes · Your money, in perspective',
+    canActivate: [landingGuard],
+    loadComponent: () => import('./pages/landing/landing').then(m => m.Landing),
+  },
   {
     path: 'auth',
     component: AuthLayout,

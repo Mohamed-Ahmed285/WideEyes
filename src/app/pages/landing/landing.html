@@ -1,0 +1,154 @@
+<header class="container top">
+  <a routerLink="/" class="logo" aria-label="Wide Eyes home">wide eyes.</a>
+
+  <nav class="top__nav" aria-label="Page sections">
+    <a href="#features" (click)="scrollTo('features', $event)">Features</a>
+    <a href="#how" (click)="scrollTo('how', $event)">How it works</a>
+  </nav>
+
+  <div class="top__actions">
+    <a routerLink="/auth/login" class="top__login">Login</a>
+    <a routerLink="/auth/register" class="btn btn--dark">Get Started</a>
+  </div>
+</header>
+
+<main>
+  <!-- ============ Hero ============ -->
+  <section class="container hero">
+    <span class="hero__badge"><i aria-hidden="true"></i> See where your money goes.</span>
+    <h1>Your money,<br />in perspective.</h1>
+    <p class="hero__lead">
+      Less guesswork. More living. Track your spending, grow your savings, and see the bigger picture — all in one
+      calm, clear space.
+    </p>
+    <div class="hero__cta">
+      <a routerLink="/auth/register" class="btn btn--dark btn--lg">
+        <svg lucideArrowUpRight [size]="14"></svg> Get Started
+      </a>
+      <a href="#features" class="btn btn--ghost btn--lg" (click)="scrollTo('features', $event)">Explore Features</a>
+    </div>
+    <p class="hero__note">A fresh perspective. No spreadsheets required.</p>
+  </section>
+
+  <!-- ============ Dashboard preview ============ -->
+  <div class="container">
+    <div class="preview" role="img" aria-label="A preview of the Wide Eyes dashboard">
+      <div class="preview__bar">
+        <div class="preview__brand">
+          <span class="preview__logo">wide eyes.</span>
+          <span class="preview__crumb">/ Your overview</span>
+        </div>
+        <span class="preview__month">June 2026</span>
+      </div>
+
+      <h2 class="preview__hello">Good morning, Mohamed.</h2>
+      <p class="preview__sub">Here’s your month, at a glance.</p>
+
+      <div class="preview__stats">
+        @for (s of previewStats; track s.label) {
+        <app-stat-card [label]="s.label" [value]="s.value" [caption]="s.caption" [icon]="s.icon" [tone]="s.tone" />
+        }
+      </div>
+
+      <div class="preview__main">
+        <div class="panel chart-card">
+          <div class="chart-card__head">
+            <h3>Income vs Expenses</h3>
+            <strong>2026</strong>
+          </div>
+          <div class="legend">
+            <span><i class="dot dot--in"></i> Income</span>
+            <span><i class="dot dot--out"></i> Expenses</span>
+          </div>
+
+          <div class="chart">
+            <div class="chart__plot">
+              @for (t of yTicks; track t; let i = $index) {
+              <div class="chart__line" [style.top.%]="i * 25"><span>{{ t }}</span></div>
+              }
+              <div class="chart__cols">
+                @for (m of months; track m.label; let last = $last) {
+                <div class="chart__col">
+                  <i class="bar bar--in" [style.height.%]="m.incomeHeight"></i>
+                  <i class="bar bar--out" [style.height.%]="m.expenseHeight"></i>
+                  <span class="chart__label" [class.is-current]="last">{{ m.label }}</span>
+                </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <p class="chart-card__note">You spent 42% of your income in June. A little room to breathe.</p>
+        </div>
+
+        <aside class="goal-card">
+          <app-eyes [width]="64" />
+          <h3>That next chapter?<br />You’re funding it.</h3>
+          <p>$1,800 saved for your new laptop. Just $600 to go.</p>
+          <div class="goal-card__bar"><span></span></div>
+          <small>75% of the way there</small>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Features ============ -->
+  <section class="features" id="features">
+    <div class="container">
+      <p class="eyebrow">The everyday, made clearer</p>
+      <h2 class="section-title">A place for every part of your money.</h2>
+
+      <div class="features__grid">
+        @for (f of features; track f.title) {
+        <article class="feature">
+          <app-icon-badge [icon]="f.icon" [tone]="f.tone" [size]="52" />
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.text }}</p>
+        </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ How it works ============ -->
+  <section class="how" id="how">
+    <div class="container">
+      <h2 class="section-title">A little clarity goes a long way.</h2>
+
+      <div class="how__grid">
+        @for (s of steps; track s.number) {
+        <article class="step">
+          <span class="step__num">{{ s.number }}</span>
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.text }}</p>
+        </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Final call to action ============ -->
+  <section class="cta">
+    <app-eyes [width]="88" />
+    <h2>Your next good money habit starts here.</h2>
+    <p>See where your money goes. Decide where it takes you.</p>
+    <a routerLink="/auth/register" class="btn btn--dark btn--lg">
+      <svg lucideArrowUpRight [size]="14"></svg> Get Started
+    </a>
+  </section>
+</main>
+
+<footer class="container foot">
+  <div class="foot__top">
+    <a routerLink="/" class="logo" aria-label="Wide Eyes home">wide eyes.</a>
+    <nav class="foot__nav" aria-label="Footer">
+      <a href="#features" (click)="scrollTo('features', $event)">Features</a>
+      <a href="#how" (click)="scrollTo('how', $event)">How it works</a>
+      <a routerLink="/auth/login">Login</a>
+    </nav>
+  </div>
+  <div class="foot__bottom">
+    <span>© {{ year }} Wide Eyes. All rights reserved.</span>
+    <span>See where your money goes.</span>
+  </div>
+</footer>

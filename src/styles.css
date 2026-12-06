@@ -272,6 +272,7 @@ body {
 }
 
 .btn--dark {
+  text-decoration: none;
   background: var(--we-ink);
   color: #fff;
 }
