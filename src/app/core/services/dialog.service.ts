@@ -9,11 +9,7 @@ export type DialogType =
   | 'expense-details'
   | 'income-details'
   | 'expense-delete'
-  | 'income-delete'
-  | 'goal-form'
-  | 'goal-details'
-  | 'goal-contribution'
-  | 'goal-delete';
+  | 'income-delete';
 
 export interface DialogState {
   type: DialogType;

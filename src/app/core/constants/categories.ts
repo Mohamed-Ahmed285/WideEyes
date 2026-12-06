@@ -42,20 +42,5 @@ export const GOAL_ICONS: Record<string, LucideIcon> = {
   shield: LucideShieldCheck,
   car: LucideCar,
   sofa: LucideSofa,
-  house: LucideHouse,
 };
 
-export interface GoalChoice {
-  icon: string; // key of GOAL_ICONS
-  tone: Tone;
-  label: string;
-}
-
-/** The icon & color chips in the Create / Edit Goal dialog. */
-export const GOAL_CHOICES: GoalChoice[] = [
-  { icon: 'laptop', tone: 'purple', label: 'Laptop' },
-  { icon: 'plane', tone: 'blue', label: 'Travel' },
-  { icon: 'shield', tone: 'green', label: 'Safety net' },
-  { icon: 'car', tone: 'peach', label: 'Car' },
-  { icon: 'house', tone: 'yellow', label: 'Home' },
-];
