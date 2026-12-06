@@ -3,7 +3,7 @@
     <h1 class="page-title">{{ greeting() }}, {{ firstName() }}.</h1>
     <p class="page-sub">A clearer view of your money. A little more peace of mind.</p>
   </div>
-  <button type="button" class="btn btn--dark">
+  <button type="button" class="btn btn--dark" (click)="dialogs.open('transaction-chooser')">
     <svg lucidePlus [size]="16"></svg> Add Transaction
   </button>
 </header>

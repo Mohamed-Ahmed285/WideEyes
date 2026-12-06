@@ -8,6 +8,8 @@ import {
   LucideSettings, LucideSparkles, LucideTarget,
 } from '@lucide/angular';
 import { AuthService } from '../../core/services/auth.service';
+import { DialogHost } from '../../shared/dialogs/dialog-host/dialog-host';
+
 
 interface NavItem {
   label: string;
@@ -20,7 +22,7 @@ interface NavItem {
   selector: 'app-app-shell',
   imports: [
     RouterOutlet, RouterLink, RouterLinkActive, LucideDynamicIcon,
-    LucideEye, LucideSparkles, LucideLogOut, LucideBell, LucideChevronDown,
+    LucideEye, LucideSparkles, LucideLogOut, LucideBell, LucideChevronDown, DialogHost,
   ],
   templateUrl: './app-shell.html',
   styleUrl: './app-shell.css',

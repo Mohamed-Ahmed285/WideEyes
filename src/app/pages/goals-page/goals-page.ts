@@ -1,8 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
-import { MessageService } from 'primeng/api';
+import { Component, computed, inject, viewChild } from '@angular/core';
+import { MenuItem, MessageService } from 'primeng/api';
 import {
   LucideCircleCheck, LucideEllipsis, LucidePiggyBank, LucidePlus, LucideTarget,
 } from '@lucide/angular';
+
+import { Menu } from 'primeng/menu';
+import { DialogService } from '../../core/services/dialog.service';
 import { GOAL_ICONS } from '../../core/constants/categories';
 import { DEFAULT_MONTH } from '../../core/constants/period';
 import { Goal } from '../../core/models/goal';
@@ -16,7 +19,7 @@ type GoalAction = 'contribute' | 'details' | 'edit' | 'delete' | 'menu' | 'view-
 
 @Component({
   selector: 'app-goals-page',
-  imports: [MoneyPipe, IconBadge, StatCard, LucidePlus, LucideEllipsis],
+  imports: [MoneyPipe, IconBadge, StatCard, LucidePlus, LucideEllipsis, Menu],
   templateUrl: './goals-page.html',
   styleUrl: './goals-page.css',
 })
@@ -107,14 +110,34 @@ export class GoalsPage {
   });
 
   // ---------- Actions ----------
-  protected createGoal(): void {
-    // Opens the Create Goal dialog (Prototype step)
-  }
 
   /** Contribute / details / edit / delete / card menu: these open dialogs, added in the Prototype step. */
-  protected onAction(kind: GoalAction, id: number): void {
-    void kind;
-    void id;
+  private readonly dialogs = inject(DialogService);
+  private readonly cardMenu = viewChild.required<Menu>('cardMenu');
+  protected cardMenuItems: MenuItem[] = [];
+
+  protected createGoal(): void {
+    this.dialogs.open('goal-form');
+  }
+
+  protected onAction(kind: GoalAction, id: number, event?: Event): void {
+    switch (kind) {
+      case 'contribute': this.dialogs.open('goal-contribution', id); break;
+      case 'details':
+      case 'view-completed': this.dialogs.open('goal-details', id); break;
+      case 'edit': this.dialogs.open('goal-form', id); break;
+      case 'delete': this.dialogs.open('goal-delete', id); break;
+      case 'menu':
+        this.cardMenuItems = [
+          { label: 'Add contribution', command: () => this.dialogs.open('goal-contribution', id) },
+          { label: 'View details', command: () => this.dialogs.open('goal-details', id) },
+          { label: 'Edit goal', command: () => this.dialogs.open('goal-form', id) },
+          { label: 'Mark complete', command: () => this.markComplete(id) },
+          { label: 'Delete goal', styleClass: 'menu-danger', command: () => this.dialogs.open('goal-delete', id) },
+        ];
+        this.cardMenu().toggle(event!);
+        break;
+    }
   }
 
   protected markComplete(id: number): void {

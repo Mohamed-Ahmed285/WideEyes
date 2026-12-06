@@ -1,0 +1,84 @@
+<app-dialog-shell [eyebrow]="eyebrow()" [title]="editing() ? 'Edit Goal' : 'Create Goal'" (closed)="dialogs.close()">
+  <form class="we-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="dlg-grid">
+      <div class="we-field">
+        <label class="we-label" for="name">Goal name</label>
+        <input pInputText id="name" formControlName="name" placeholder="e.g. New Laptop" autocomplete="off" />
+        @if (f.name.touched && f.name.invalid) {
+        <small class="we-error">
+          @if (f.name.hasError('maxlength')) { Keep the name under 40 characters. }
+          @else { Give your goal a name. }
+        </small>
+        }
+      </div>
+
+      <div class="we-field">
+        <label class="we-label" for="target">Target amount ({{ currency() }})</label>
+        <p-inputnumber inputId="target" formControlName="targetAmount" mode="decimal" [minFractionDigits]="2"
+          [maxFractionDigits]="2" [min]="0" [locale]="numberLocale()" placeholder="0.00" />
+        @if (f.targetAmount.touched && f.targetAmount.invalid) {
+        <small class="we-error">Enter a target amount greater than zero.</small>
+        }
+      </div>
+
+      @if (editing()) {
+      <div class="we-field">
+        <label class="we-label" for="saved">Current savings ({{ currency() }})</label>
+        <input pInputText id="saved" [value]="savedText()" disabled />
+      </div>
+      } @else {
+      <div class="we-field">
+        <label class="we-label" for="starting">Starting amount ({{ currency() }})</label>
+        <p-inputnumber inputId="starting" formControlName="startingAmount" mode="decimal" [minFractionDigits]="2"
+          [maxFractionDigits]="2" [min]="0" [locale]="numberLocale()" placeholder="0.00" />
+        @if (f.startingAmount.touched && (f.startingAmount.invalid || form.hasError('startingTooHigh'))) {
+        <small class="we-error">
+          @if (form.hasError('startingTooHigh')) { The starting amount can’t be more than the target. }
+          @else { Enter 0 or more. }
+        </small>
+        }
+      </div>
+      }
+
+      <div class="we-field">
+        <label class="we-label" for="dueDate">Target date</label>
+        <p-datepicker inputId="dueDate" formControlName="dueDate" [dateFormat]="dateFormat()" [showIcon]="true"
+          iconDisplay="input" appendTo="body" placeholder="Select a date" />
+        @if (f.dueDate.touched && f.dueDate.invalid) {
+        <small class="we-error">Choose a target date.</small>
+        }
+      </div>
+
+      <div class="we-field span-2">
+        <span class="we-label" id="pick-label">Choose an icon &amp; color</span>
+        <div class="pickers" role="radiogroup" aria-labelledby="pick-label">
+          @for (c of choices; track c.icon) {
+          <button type="button" role="radio" class="pick" [class]="'tone-' + c.tone"
+            [class.is-selected]="f.icon.value === c.icon" [attr.aria-checked]="f.icon.value === c.icon"
+            [attr.aria-label]="c.label" (click)="f.icon.setValue(c.icon)">
+            <svg [lucideIcon]="icons[c.icon]" [size]="16"></svg>
+          </button>
+          }
+        </div>
+      </div>
+
+      <div class="we-field span-2">
+        <label class="we-label" for="notes">Notes (optional)</label>
+        <textarea pTextarea id="notes" formControlName="notes" rows="3"
+          placeholder="A lighter laptop for work and everything after."></textarea>
+        @if (f.notes.touched && f.notes.invalid) {
+        <small class="we-error">Keep notes under 200 characters.</small>
+        }
+      </div>
+
+      @if (editing()) {
+      <small class="we-hint span-2">Use Add Contribution to change the amount saved.</small>
+      }
+    </div>
+
+    <div class="dlg__footer">
+      <button type="button" class="btn btn--ghost" (click)="dialogs.close()">Cancel</button>
+      <button type="submit" class="btn btn--dark">{{ editing() ? 'Save changes' : 'Create Goal' }}</button>
+    </div>
+  </form>
+</app-dialog-shell>

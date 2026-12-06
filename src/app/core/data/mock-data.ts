@@ -6,7 +6,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 // ---- June 2026: matches the design exactly ----
 const JUNE_EXPENSES: Expense[] = [
-  { id: 1, title: 'Monthly rent', category: 'Housing', amount: 1400, date: '2026-06-01', paymentMethod: 'Bank transfer', recurring: true },
+  { id: 1, title: 'Monthly rent', category: 'Housing', amount: 1400, date: '2026-06-01', paymentMethod: 'Bank transfer', recurring: true, notes: 'Weekly grocery shop.' },
   { id: 2, title: 'Whole Foods Market', category: 'Groceries', amount: 320, date: '2026-06-04', paymentMethod: 'Debit card', recurring: false },
   { id: 3, title: 'Sunday brunch', category: 'Food & dining', amount: 180, date: '2026-06-08', paymentMethod: 'Credit card', recurring: false },
   { id: 4, title: 'Metro & rides', category: 'Transport', amount: 120, date: '2026-06-10', paymentMethod: 'Debit card', recurring: false },
@@ -17,7 +17,7 @@ const JUNE_EXPENSES: Expense[] = [
 ];
 
 const JUNE_INCOMES: Income[] = [
-  { id: 1, source: 'Studio North', category: 'Salary', amount: 5200, date: '2026-06-01', paymentMethod: 'Bank transfer', recurring: true },
+  { id: 1, source: 'Studio North', category: 'Salary', amount: 5200, date: '2026-06-01', paymentMethod: 'Bank transfer', recurring: true, notes: 'June salary' },
   { id: 2, source: 'Brand design project', category: 'Freelance', amount: 1200, date: '2026-06-12', paymentMethod: 'Bank transfer', recurring: false },
   { id: 3, source: 'Savings interest', category: 'Interest', amount: 80, date: '2026-06-25', paymentMethod: 'Bank transfer', recurring: false },
   { id: 4, source: 'Camera resale', category: 'Other', amount: 320, date: '2026-06-28', paymentMethod: 'Bank transfer', recurring: false },

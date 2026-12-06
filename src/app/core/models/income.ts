@@ -8,4 +8,5 @@ export interface Income {
   date: string; // YYYY-MM-DD
   paymentMethod: PaymentMethod;
   recurring: boolean;
+  notes?: string;
 }

@@ -29,7 +29,7 @@
         <small>Due {{ g.dueLabel }}</small>
       </div>
       <button type="button" class="goal__menu" [attr.aria-label]="'Options for ' + g.name"
-        (click)="onAction('menu', g.id)">
+        (click)="onAction('menu', g.id, $event)">
         <svg lucideEllipsis [size]="18"></svg>
       </button>
     </div>
@@ -105,3 +105,5 @@
 @if (contributionNote()) {
 <p class="foot-note">{{ contributionNote() }}</p>
 }
+
+<p-menu #cardMenu [model]="cardMenuItems" [popup]="true" appendTo="body" />

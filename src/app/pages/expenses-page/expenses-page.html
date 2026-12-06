@@ -3,7 +3,7 @@
     <h1 class="page-title">Expenses</h1>
     <p class="page-sub">Every little thing, all in one place. Know where it goes.</p>
   </div>
-  <button type="button" class="btn btn--dark">
+  <button type="button" class="btn btn--dark" (click)="addExpense()">
     <svg lucidePlus [size]="16"></svg> Add Expense
   </button>
 </header>
@@ -66,7 +66,7 @@
         <button type="button" aria-label="Delete expense" (click)="onAction('delete', e.id)"><svg lucideTrash2
             [size]="16"></svg></button>
       </div>
-      <button type="button" class="hrow__kebab" aria-label="Row menu" (click)="onAction('menu', e.id)">
+      <button type="button" class="hrow__kebab" aria-label="Row menu" (click)="onAction('menu', e.id, $event)">
         <svg lucideEllipsisVertical [size]="18"></svg>
       </button>
     </div>
@@ -92,3 +92,4 @@
   }
 </section>
 }
+<p-menu #rowMenu [model]="rowMenuItems" [popup]="true" appendTo="body" />

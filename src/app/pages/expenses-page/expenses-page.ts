@@ -1,9 +1,16 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
 import {
-  LucideCalendarDays, LucideChartNoAxesColumn, LucideEllipsisVertical, LucideEye,
-  LucidePencil, LucidePlus, LucideReceipt, LucideSearch, LucideTrash2,
+  LucideCalendarDays,
+  LucideChartNoAxesColumn,
+  LucideEllipsisVertical,
+  LucideEye,
+  LucidePencil,
+  LucidePlus,
+  LucideReceipt,
+  LucideSearch,
+  LucideTrash2,
 } from '@lucide/angular';
 import { EXPENSE_CATEGORIES, findCategory } from '../../core/constants/categories';
 import { DEFAULT_MONTH } from '../../core/constants/period';
@@ -14,11 +21,24 @@ import { Pagination } from '../../shared/components/pagination/pagination';
 import { StatCard, StatCardData } from '../../shared/components/stat-card/stat-card';
 import { MoneyPipe, formatMoney } from '../../shared/pipes/money.pipe';
 import {
-  daysInMonth, formatDay, formatShortDay, formatMonth, formatPercent, monthName,
-  percentChange, previousMonth, shortMonth,
+  daysInMonth,
+  formatDay,
+  formatShortDay,
+  formatMonth,
+  formatPercent,
+  monthName,
+  percentChange,
+  previousMonth,
+  shortMonth,
 } from '../../shared/utils/date.utils';
+import { MenuItem } from 'primeng/api';
+import { Menu } from 'primeng/menu';
+import { DialogService } from '../../core/services/dialog.service';
 
-interface Option<T = string> { label: string; value: T; }
+interface Option<T = string> {
+  label: string;
+  value: T;
+}
 type SortKey = 'newest' | 'oldest' | 'highest' | 'lowest';
 
 const PAGE_SIZE = 8;
@@ -32,9 +52,9 @@ const AMOUNT_OPTIONS: Option[] = [
 
 const AMOUNT_FILTERS: Record<string, (n: number) => boolean> = {
   any: () => true,
-  under100: n => n < 100,
-  mid: n => n >= 100 && n <= 500,
-  over500: n => n > 500,
+  under100: (n) => n < 100,
+  mid: (n) => n >= 100 && n <= 500,
+  over500: (n) => n > 500,
 };
 
 const SORT_OPTIONS: Option<SortKey>[] = [
@@ -54,15 +74,44 @@ const SORTERS: Record<SortKey, (a: Expense, b: Expense) => number> = {
 @Component({
   selector: 'app-expenses-page',
   imports: [
-    FormsModule, Select, MoneyPipe, IconBadge, StatCard, Pagination,
-    LucidePlus, LucideSearch, LucideEye, LucidePencil, LucideTrash2, LucideEllipsisVertical,
+    FormsModule,
+    Select,
+    MoneyPipe,
+    IconBadge,
+    StatCard,
+    Pagination,
+    LucidePlus,
+    LucideSearch,
+    LucideEye,
+    LucidePencil,
+    LucideTrash2,
+    LucideEllipsisVertical,
+    Menu,
   ],
   templateUrl: './expenses-page.html',
   styles: `
-    .insight { margin-top: 24px; padding: 24px; border-radius: 14px; background: var(--we-lavender); }
-    .insight h2 { margin: 0 0 16px; font-family: var(--font-heading); font-size: 17px; font-weight: 700; }
-    .insight p { margin: 0 0 14px; font-size: 14px; line-height: 1.6; }
-    .insight .muted { margin: 0; font-size: 13px; color: var(--we-muted); }
+    .insight {
+      margin-top: 24px;
+      padding: 24px;
+      border-radius: 14px;
+      background: var(--we-lavender);
+    }
+    .insight h2 {
+      margin: 0 0 16px;
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .insight p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .insight .muted {
+      margin: 0;
+      font-size: 13px;
+      color: var(--we-muted);
+    }
   `,
 })
 export class ExpensesPage {
@@ -73,7 +122,7 @@ export class ExpensesPage {
   protected readonly sortOptions = SORT_OPTIONS;
   protected readonly categoryOptions: Option[] = [
     { label: 'All categories', value: 'all' },
-    ...EXPENSE_CATEGORIES.map(c => ({ label: c.name, value: c.name })),
+    ...EXPENSE_CATEGORIES.map((c) => ({ label: c.name, value: c.name })),
   ];
 
   // ---------- Filter state ----------
@@ -85,16 +134,36 @@ export class ExpensesPage {
   protected readonly page = signal(1);
 
   protected readonly monthOptions = computed<Option[]>(() => {
-    const months = [...new Set(this.service.items().map(e => e.date.slice(0, 7)))].sort().reverse();
-    return [{ label: 'All months', value: 'all' }, ...months.map(m => ({ label: formatMonth(m), value: m }))];
+    const months = [...new Set(this.service.items().map((e) => e.date.slice(0, 7)))]
+      .sort()
+      .reverse();
+    return [
+      { label: 'All months', value: 'all' },
+      ...months.map((m) => ({ label: formatMonth(m), value: m })),
+    ];
   });
 
   // Each handler also jumps back to page 1
-  protected onQuery(v: string) { this.query.set(v); this.page.set(1); }
-  protected onMonth(v: string) { this.month.set(v); this.page.set(1); }
-  protected onCategory(v: string) { this.category.set(v); this.page.set(1); }
-  protected onAmount(v: string) { this.amountRange.set(v); this.page.set(1); }
-  protected onSort(v: SortKey) { this.sort.set(v); this.page.set(1); }
+  protected onQuery(v: string) {
+    this.query.set(v);
+    this.page.set(1);
+  }
+  protected onMonth(v: string) {
+    this.month.set(v);
+    this.page.set(1);
+  }
+  protected onCategory(v: string) {
+    this.category.set(v);
+    this.page.set(1);
+  }
+  protected onAmount(v: string) {
+    this.amountRange.set(v);
+    this.page.set(1);
+  }
+  protected onSort(v: SortKey) {
+    this.sort.set(v);
+    this.page.set(1);
+  }
 
   // ---------- Data ----------
   protected readonly filtered = computed(() => {
@@ -106,7 +175,7 @@ export class ExpensesPage {
     return this.service
       .items()
       .filter(
-        e =>
+        (e) =>
           (month === 'all' || e.date.startsWith(month)) &&
           (category === 'all' || e.category === category) &&
           inRange(e.amount) &&
@@ -122,10 +191,16 @@ export class ExpensesPage {
     const start = (this.page() - 1) * PAGE_SIZE;
     return this.filtered()
       .slice(start, start + PAGE_SIZE)
-      .map(e => {
+      .map((e) => {
         const meta = findCategory(e.category);
         const day = formatDay(e.date);
-        return { ...e, icon: meta.icon, tone: meta.tone, dateLabel: day, shortDate: formatShortDay(e.date) };
+        return {
+          ...e,
+          icon: meta.icon,
+          tone: meta.tone,
+          dateLabel: day,
+          shortDate: formatShortDay(e.date),
+        };
       });
   });
 
@@ -133,7 +208,7 @@ export class ExpensesPage {
     const month = this.month();
     return this.service
       .items()
-      .filter(e => month === 'all' || e.date.startsWith(month))
+      .filter((e) => month === 'all' || e.date.startsWith(month))
       .reduce((sum, e) => sum + e.amount, 0);
   });
 
@@ -143,12 +218,15 @@ export class ExpensesPage {
 
   // ---------- Stat cards (always about the current month) ----------
   private sumMonth(ym: string): number {
-    return this.service.items().filter(e => e.date.startsWith(ym)).reduce((s, e) => s + e.amount, 0);
+    return this.service
+      .items()
+      .filter((e) => e.date.startsWith(ym))
+      .reduce((s, e) => s + e.amount, 0);
   }
 
   protected readonly cards = computed<StatCardData[]>(() => {
     const items = this.service.items();
-    const months = [...new Set(items.map(e => e.date.slice(0, 7)))].sort();
+    const months = [...new Set(items.map((e) => e.date.slice(0, 7)))].sort();
     const first = months[0];
     const last = months[months.length - 1];
     const range = months.length
@@ -162,9 +240,27 @@ export class ExpensesPage {
     const days = daysInMonth(cur);
 
     return [
-      { label: 'Total Expenses', value: formatMoney(items.reduce((s, e) => s + e.amount, 0)), caption: range, icon: LucideReceipt, tone: 'purple' },
-      { label: 'This Month', value: formatMoney(curTotal), caption: `${monthName(cur)} · ${formatPercent(change)} vs ${monthName(prev)}`, icon: LucideCalendarDays, tone: 'peach' },
-      { label: 'Daily Average', value: formatMoney(curTotal / days, 2), caption: `${monthName(cur)} spending ÷ ${days} days`, icon: LucideChartNoAxesColumn, tone: 'yellow' },
+      {
+        label: 'Total Expenses',
+        value: formatMoney(items.reduce((s, e) => s + e.amount, 0)),
+        caption: range,
+        icon: LucideReceipt,
+        tone: 'purple',
+      },
+      {
+        label: 'This Month',
+        value: formatMoney(curTotal),
+        caption: `${monthName(cur)} · ${formatPercent(change)} vs ${monthName(prev)}`,
+        icon: LucideCalendarDays,
+        tone: 'peach',
+      },
+      {
+        label: 'Daily Average',
+        value: formatMoney(curTotal / days, 2),
+        caption: `${monthName(cur)} spending ÷ ${days} days`,
+        icon: LucideChartNoAxesColumn,
+        tone: 'yellow',
+      },
     ];
   });
 
@@ -173,7 +269,7 @@ export class ExpensesPage {
     const month = this.month();
     if (month === 'all') return null;
 
-    const items = this.service.items().filter(e => e.date.startsWith(month));
+    const items = this.service.items().filter((e) => e.date.startsWith(month));
     const total = items.reduce((s, e) => s + e.amount, 0);
     if (!total) return null;
 
@@ -201,8 +297,45 @@ export class ExpensesPage {
   });
 
   /** View / edit / delete / row menu. These open popups, which we add later. */
-  protected onAction(kind: 'view' | 'edit' | 'delete' | 'menu', id: number): void {
-    void kind;
-    void id;
+  protected onAction(kind: 'view' | 'edit' | 'delete' | 'menu', id: number, event?: Event): void {
+    switch (kind) {
+      case 'view':
+        this.dialogs.open('expense-details', id);
+        break;
+      case 'edit':
+        this.dialogs.open('expense-form', id);
+        break;
+      case 'delete':
+        this.dialogs.open('expense-delete', id);
+        break;
+      case 'menu':
+        this.rowMenuItems = [
+          { label: 'View details', command: () => this.dialogs.open('expense-details', id) },
+          { label: 'Edit expense', command: () => this.dialogs.open('expense-form', id) },
+          {
+            label: 'Delete expense',
+            styleClass: 'menu-danger',
+            command: () => this.dialogs.open('expense-delete', id),
+          },
+        ];
+        this.rowMenu().toggle(event!);
+        break;
+    }
+  }
+
+  private readonly dialogs = inject(DialogService);
+  private readonly rowMenu = viewChild.required<Menu>('rowMenu');
+  protected rowMenuItems: MenuItem[] = [];
+
+  constructor() {
+    // After a delete (or a new filter) the current page may no longer exist: step back.
+    effect(() => {
+      const last = Math.max(1, Math.ceil(this.filtered().length / PAGE_SIZE));
+      if (this.page() > last) this.page.set(last);
+    });
+  }
+
+  protected addExpense(): void {
+    this.dialogs.open('expense-form');
   }
 }

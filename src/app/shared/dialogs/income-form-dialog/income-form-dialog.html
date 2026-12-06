@@ -1,0 +1,72 @@
+<app-dialog-shell [eyebrow]="editing() ? 'Edit · Saved transaction' : 'New income'"
+  [title]="editing() ? 'Edit Income' : 'Add Income'" (closed)="dialogs.close()">
+  <form class="we-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="dlg-grid">
+      <div class="we-field">
+        <label class="we-label" for="source">Income source</label>
+        <input pInputText id="source" formControlName="source" placeholder="e.g. Studio North" autocomplete="off" />
+        @if (f.source.touched && f.source.invalid) {
+        <small class="we-error">
+          @if (f.source.hasError('maxlength')) { Keep the source under 60 characters. }
+          @else { Enter an income source. }
+        </small>
+        }
+      </div>
+
+      <div class="we-field">
+        <label class="we-label" for="amount">Amount ({{ currency() }})</label>
+        <p-inputnumber inputId="amount" formControlName="amount" mode="decimal" [minFractionDigits]="2"
+          [maxFractionDigits]="2" [min]="0" [locale]="numberLocale()" placeholder="0.00" />
+        @if (f.amount.touched && f.amount.invalid) {
+        <small class="we-error">Enter an amount greater than zero.</small>
+        }
+      </div>
+
+      <div class="we-field">
+        <label class="we-label" for="category">Category</label>
+        <p-select inputId="category" formControlName="category" [options]="categoryOptions" optionLabel="label"
+          optionValue="value" placeholder="Select a category" appendTo="body" />
+        @if (f.category.touched && f.category.invalid) {
+        <small class="we-error">Choose a category.</small>
+        }
+      </div>
+
+      <div class="we-field">
+        <label class="we-label" for="date">Date</label>
+        <p-datepicker inputId="date" formControlName="date" [dateFormat]="dateFormat()" [showIcon]="true"
+          iconDisplay="input" appendTo="body" />
+        @if (f.date.touched && f.date.invalid) {
+        <small class="we-error">Choose a date.</small>
+        }
+      </div>
+
+      <div class="we-field span-2">
+        <label class="we-label" for="notes">Description (optional)</label>
+        <textarea pTextarea id="notes" formControlName="notes" rows="3" placeholder="June salary"></textarea>
+        @if (f.notes.touched && f.notes.invalid) {
+        <small class="we-error">Keep the description under 200 characters.</small>
+        }
+      </div>
+
+      <div class="we-field span-2">
+        <div class="we-check">
+          <p-checkbox inputId="recurring" formControlName="recurring" [binary]="true" />
+          <label for="recurring">Recurring income</label>
+        </div>
+      </div>
+
+      @if (recurring()) {
+      <div class="we-field span-2">
+        <label class="we-label" for="frequency">Frequency</label>
+        <p-select inputId="frequency" formControlName="frequency" [options]="frequencyOptions()" optionLabel="label"
+          optionValue="value" appendTo="body" />
+      </div>
+      }
+    </div>
+
+    <div class="dlg__footer">
+      <button type="button" class="btn btn--ghost" (click)="dialogs.close()">Cancel</button>
+      <button type="submit" class="btn btn--dark">{{ editing() ? 'Save changes' : 'Add Income' }}</button>
+    </div>
+  </form>
+</app-dialog-shell>
