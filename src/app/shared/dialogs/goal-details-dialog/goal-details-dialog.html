@@ -1,1 +1,86 @@
-<p>goal-details-dialog works!</p>
+@if (view(); as v) {
+<app-dialog-shell [eyebrow]="v.done ? 'Goal details · Completed' : 'Goal details · Active'"
+  [title]="v.done ? 'You made it happen.' : v.goal.name" (closed)="dialogs.close()">
+  @if (!v.done) {
+  <div class="gd__card">
+    <div class="gd__top">
+      <app-icon-badge [icon]="v.icon" [tone]="v.goal.tone" [size]="36" />
+      <div>
+        <strong>{{ v.goal.name }}</strong>
+        <small>Due {{ v.dueLabel }}</small>
+      </div>
+    </div>
+    <div class="gd__amount">
+      <strong>{{ v.total }}</strong>
+      <span>{{ v.percent }}%</span>
+    </div>
+    <div class="bar"><span [class]="'tone-' + v.goal.tone" [style.width.%]="v.percent"></span></div>
+    <div class="gd__foot">
+      <span>of {{ v.targetRemaining.split(' / ')[0] }} target</span>
+      <span>{{ v.targetRemaining.split(' / ')[1] }} to go</span>
+    </div>
+  </div>
+
+  <h3 class="gd__h">Contribution history</h3>
+  <dl class="gd__rows">
+    @for (r of v.rows; track $index) {
+    <div>
+      <dt>{{ r.label }}</dt>
+      <dd>{{ r.amount }}</dd>
+    </div>
+    }
+  </dl>
+
+  <dl class="gd__rows gd__rows--totals">
+    <div>
+      <dt>Total saved</dt>
+      <dd>{{ v.total }}</dd>
+    </div>
+    <div>
+      <dt>Target / Remaining</dt>
+      <dd>{{ v.targetRemaining }}</dd>
+    </div>
+    <div>
+      <dt>Deadline</dt>
+      <dd>{{ v.dueLabel }}</dd>
+    </div>
+  </dl>
+
+  <button type="button" class="btn btn--dark gd__add" (click)="contribute()">
+    <svg lucidePlus [size]="14"></svg> Add Contribution
+  </button>
+  <div class="gd__pair">
+    <button type="button" class="btn btn--ghost" (click)="edit()">Edit goal</button>
+    <button type="button" class="btn btn--ghost" (click)="markComplete()">Mark complete</button>
+  </div>
+  <button type="button" class="gd__delete" (click)="remove()">Delete goal</button>
+  } @else {
+  <div class="done">
+    <app-icon-badge [icon]="partyIcon" tone="yellow" [size]="52" />
+    <h3>{{ v.goal.name }}</h3>
+    @if (v.goal.notes) {
+    <p class="done__notes">{{ v.goal.notes }}</p>
+    }
+    <p class="done__amount">{{ v.total }} / {{ v.targetRemaining.split(' / ')[0] }}</p>
+    <div class="bar"><span [class]="'tone-' + v.goal.tone" [style.width.%]="v.percent"></span></div>
+    <span class="done__chip">Completed · {{ v.completedLabel }}</span>
+
+    <dl class="gd__rows gd__rows--totals">
+      @for (r of v.rows; track $index) {
+      <div>
+        <dt>{{ r.label }}</dt>
+        <dd>{{ r.amount }}</dd>
+      </div>
+      }
+    </dl>
+    <p class="done__note">
+      {{ v.percent }}% funded. Your completed savings are still included in your {{ v.savingsTotal }} total.
+    </p>
+  </div>
+
+  <div class="dlg__footer dlg__footer--stack">
+    <button type="button" class="btn btn--dark" (click)="dialogs.close()">Back to goals</button>
+  </div>
+  }
+</app-dialog-shell>
+}
