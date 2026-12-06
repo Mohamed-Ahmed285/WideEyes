@@ -3,7 +3,7 @@
     <h1 class="page-title">Income</h1>
     <p class="page-sub">A home for every payday, side project, and little extra.</p>
   </div>
-  <button type="button" class="btn btn--dark">
+  <button type="button" class="btn btn--dark" (click)="addIncome()">
     <svg lucidePlus [size]="16"></svg> Add Income
   </button>
 </header>
@@ -63,7 +63,7 @@
         <button type="button" aria-label="Delete income" (click)="onAction('delete', i.id)"><svg lucideTrash2
             [size]="16"></svg></button>
       </div>
-      <button type="button" class="hrow__kebab" aria-label="Row menu" (click)="onAction('menu', i.id)">
+      <button type="button" class="hrow__kebab" aria-label="Row menu" (click)="onAction('menu', i.id, $event)">
         <svg lucideEllipsisVertical [size]="18"></svg>
       </button>
     </div>
@@ -105,3 +105,5 @@
   </p>
 </section>
 }
+
+<p-menu #rowMenu [model]="rowMenuItems" [popup]="true" appendTo="body" />

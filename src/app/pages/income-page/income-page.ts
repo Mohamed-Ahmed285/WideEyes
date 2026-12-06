@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Select } from 'primeng/select';
 import {
@@ -14,9 +14,12 @@ import { Pagination } from '../../shared/components/pagination/pagination';
 import { StatCard, StatCardData } from '../../shared/components/stat-card/stat-card';
 import { MoneyPipe, formatMoney } from '../../shared/pipes/money.pipe';
 import {
-  addOneMonth, formatDay, formatLongDay, formatShortDay ,formatMonth, formatPercent, monthName,
+  addOneMonth, formatDay, formatLongDay, formatShortDay, formatMonth, formatPercent, monthName,
   ordinal, percentChange, previousMonth, shortMonth,
 } from '../../shared/utils/date.utils';
+import { MenuItem } from 'primeng/api';
+import { Menu } from 'primeng/menu';
+import { DialogService } from '../../core/services/dialog.service';
 
 interface Option<T = string> { label: string; value: T; }
 type SortKey = 'newest' | 'oldest' | 'highest' | 'lowest';
@@ -41,7 +44,7 @@ const SORTERS: Record<SortKey, (a: Income, b: Income) => number> = {
   selector: 'app-income-page',
   imports: [
     FormsModule, Select, MoneyPipe, IconBadge, StatCard, Pagination,
-    LucidePlus, LucideSearch, LucideEye, LucidePencil, LucideTrash2, LucideEllipsisVertical,
+    LucidePlus, LucideSearch, LucideEye, LucidePencil, LucideTrash2, LucideEllipsisVertical, Menu,
   ],
   templateUrl: './income-page.html',
   styles: `
@@ -106,7 +109,8 @@ export class IncomePage {
       .map(i => {
         const meta = findCategory(i.category);
         const day = formatDay(i.date);
-        return { ...i, icon: meta.icon, tone: meta.tone, dateLabel: day, shortDate: formatShortDay(i.date) };      });
+        return { ...i, icon: meta.icon, tone: meta.tone, dateLabel: day, shortDate: formatShortDay(i.date) };
+      });
   });
 
   protected readonly monthTotal = computed(() => {
@@ -180,8 +184,35 @@ export class IncomePage {
   });
 
   /** View / edit / delete / row menu. These open popups, which we add later. */
-  protected onAction(kind: 'view' | 'edit' | 'delete' | 'menu', id: number): void {
-    void kind;
-    void id;
+  protected onAction(kind: 'view' | 'edit' | 'delete' | 'menu', id: number, event?: Event): void {
+    switch (kind) {
+      case 'view': this.dialogs.open('income-details', id); break;
+      case 'edit': this.dialogs.open('income-form', id); break;
+      case 'delete': this.dialogs.open('income-delete', id); break;
+      case 'menu':
+        this.rowMenuItems = [
+          { label: 'View details', command: () => this.dialogs.open('income-details', id) },
+          { label: 'Edit income', command: () => this.dialogs.open('income-form', id) },
+          { label: 'Delete income', styleClass: 'menu-danger', command: () => this.dialogs.open('income-delete', id) },
+        ];
+        this.rowMenu().toggle(event!);
+        break;
+    }
   }
+
+  private readonly dialogs = inject(DialogService);
+  private readonly rowMenu = viewChild.required<Menu>('rowMenu');
+  protected rowMenuItems: MenuItem[] = [];
+
+  constructor() {
+    effect(() => {
+      const last = Math.max(1, Math.ceil(this.filtered().length / PAGE_SIZE));
+      if (this.page() > last) this.page.set(last);
+    });
+  }
+
+  protected addIncome(): void {
+    this.dialogs.open('income-form');
+  }
+
 }

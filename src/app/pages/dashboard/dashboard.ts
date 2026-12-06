@@ -12,6 +12,8 @@ import { IconBadge } from '../../shared/components/icon-badge/icon-badge';
 import { StatCard } from '../../shared/components/stat-card/stat-card';
 import { MoneyPipe, currencySymbol, formatMoney } from '../../shared/pipes/money.pipe';
 import { formatDay, formatPercent ,formatShortDay } from '../../shared/utils/date.utils';
+import { DialogService } from '../../core/services/dialog.service';
+
 
 interface StatCardData {
   label: string;
@@ -33,6 +35,7 @@ interface StatCardData {
 export class Dashboard {
   private readonly dash = inject(DashboardService);
 
+  protected readonly dialogs = inject(DialogService);
   protected readonly greeting = this.dash.greeting;
   protected readonly firstName = this.dash.firstName;
   protected readonly monthLabel = this.dash.monthLabel;

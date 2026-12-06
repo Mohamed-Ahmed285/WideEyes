@@ -43,3 +43,4 @@ export const GOAL_ICONS: Record<string, LucideIcon> = {
   car: LucideCar,
   sofa: LucideSofa,
 };
+

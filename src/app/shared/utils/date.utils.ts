@@ -1,5 +1,5 @@
 import { displaySettings } from '../../core/state/display-settings';
-
+import { DEFAULT_MONTH } from '../../core/constants/period';
 
 
 
@@ -100,4 +100,36 @@ export function formatLongDay(iso: string): string {
 export function todayIso(): string {
   const d = new Date();
   return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+/** '2026-06-04' -> a Date at local midnight (what PrimeNG's DatePicker works with). */
+export function isoToDate(iso: string): Date {
+  const [y, m, d] = parts(iso);
+  return new Date(y, m - 1, d);
+}
+
+export function dateToIso(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+/** The DatePicker format string that matches the date format chosen in Settings. */
+export function datePickerFormat(): string {
+  switch (displaySettings().dateFormat) {
+    case 'DD/MM/YYYY': return 'dd/mm/yy';
+    case 'MM/DD/YYYY': return 'mm/dd/yy';
+    case 'YYYY-MM-DD': return 'yy-mm-dd';
+    default: return 'M dd, yy';
+  }
+}
+
+/**
+ * Default date for a new entry. The mock data lives in DEFAULT_MONTH (June 2026), so today's day is
+ * placed inside that month; otherwise a new entry would not show up in the dashboard totals.
+ * Remove this once the app uses the real current month.
+ */
+export function defaultEntryDate(): string {
+  const today = todayIso();
+  if (today.startsWith(DEFAULT_MONTH)) return today;
+  const day = Math.min(Number(today.slice(8)), daysInMonth(DEFAULT_MONTH));
+  return `${DEFAULT_MONTH}-${pad2(day)}`;
 }
