@@ -1,8 +1,8 @@
 import {
-  LucideBriefcase, LucideCamera, LucideHeartPulse, LucideHouse, LucideIcon,
+  LucideBriefcase, LucideCamera, LucideCar, LucideHeartPulse, LucideHouse, LucideIcon,
   LucideLandmark, LucideLaptop, LucidePenTool, LucidePlane, LucidePlay,
-  LucideShoppingBag, LucideShoppingBasket, LucideTrainFront, LucideUtensils,
-  LucideWallet, LucideZap,
+  LucideShieldCheck, LucideShoppingBag, LucideShoppingBasket, LucideSofa,
+  LucideTrainFront, LucideUtensils, LucideWallet, LucideZap,
 } from '@lucide/angular';
 import { Tone } from './palette';
 
@@ -39,4 +39,7 @@ export function findCategory(name: string): CategoryMeta {
 export const GOAL_ICONS: Record<string, LucideIcon> = {
   laptop: LucideLaptop,
   plane: LucidePlane,
+  shield: LucideShieldCheck,
+  car: LucideCar,
+  sofa: LucideSofa,
 };

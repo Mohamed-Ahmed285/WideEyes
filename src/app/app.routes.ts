@@ -47,6 +47,11 @@ export const routes: Routes = [
         path: 'income',
         title: 'Income · Wide Eyes',
         loadComponent: () => import('./pages/income-page/income-page').then(m => m.IncomePage),
+      },      
+      {
+        path: 'goals',
+        title: 'Saving Goals · Wide Eyes',
+        loadComponent: () => import('./pages/goals-page/goals-page').then(m => m.GoalsPage),
       },
     ],
   },

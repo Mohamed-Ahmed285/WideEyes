@@ -1,0 +1,107 @@
+<header class="page-head">
+  <div>
+    <h1 class="page-title">Saving Goals</h1>
+    <p class="page-sub">Make room for what matters. One contribution at a time.</p>
+  </div>
+  <button type="button" class="btn btn--dark" (click)="createGoal()">
+    <svg lucidePlus [size]="16"></svg> Create Goal
+  </button>
+</header>
+
+<section class="stats-3" aria-label="Goals summary">
+  @for (c of cards(); track c.label) {
+  <app-stat-card [label]="c.label" [value]="c.value" [caption]="c.caption" [icon]="c.icon" [tone]="c.tone" />
+  }
+</section>
+
+<div class="section-head">
+  <h2>Active goals ({{ active().length }})</h2>
+  <span class="sort-note">By nearest deadline ↓</span>
+</div>
+
+<section class="goals" aria-label="Active goals">
+  @for (g of active(); track g.id) {
+  <article class="panel goal">
+    <div class="goal__top">
+      <app-icon-badge [icon]="g.iconComponent" [tone]="g.tone" [size]="40" />
+      <div>
+        <h3>{{ g.name }}</h3>
+        <small>Due {{ g.dueLabel }}</small>
+      </div>
+      <button type="button" class="goal__menu" [attr.aria-label]="'Options for ' + g.name"
+        (click)="onAction('menu', g.id)">
+        <svg lucideEllipsis [size]="18"></svg>
+      </button>
+    </div>
+
+    <div class="goal__amount">
+      <strong>{{ g.currentAmount | money }}</strong>
+      <span>{{ g.percent }}%</span>
+    </div>
+    <div class="bar" role="progressbar" [attr.aria-label]="g.name + ' progress'" aria-valuemin="0" aria-valuemax="100"
+      [attr.aria-valuenow]="g.percent">
+      <span [class]="'tone-' + g.tone" [style.width.%]="g.percent"></span>
+    </div>
+    <div class="goal__foot">
+      <span>of {{ g.targetAmount | money }} target</span>
+      <span>{{ g.remaining | money }} to go</span>
+    </div>
+
+    <div class="goal__actions">
+      <button type="button" class="btn btn--dark goal__contribute" (click)="onAction('contribute', g.id)">
+        <svg lucidePlus [size]="14"></svg> Contribute
+      </button>
+      <button type="button" class="btn btn--ghost" (click)="onAction('details', g.id)">Details</button>
+    </div>
+
+    <div class="goal__links">
+      <button type="button" class="is-ink" (click)="onAction('edit', g.id)">Edit goal</button>
+      <button type="button" (click)="onAction('delete', g.id)">Delete goal</button>
+      <button type="button" (click)="markComplete(g.id)">Mark complete</button>
+    </div>
+  </article>
+  } @empty {
+  <div class="panel goals__empty">
+    <h3>No active goals yet.</h3>
+    <p>Name something you’re saving for and put a little aside, one contribution at a time.</p>
+    <button type="button" class="btn btn--dark" (click)="createGoal()">
+      <svg lucidePlus [size]="16"></svg> Create Goal
+    </button>
+  </div>
+  }
+</section>
+
+@if (completed().length) {
+<section class="panel celebrate" aria-label="Completed goals">
+  <header class="panel__head">
+    <h2>{{ completed().length === 1 ? 'A goal worth celebrating' : 'Goals worth celebrating' }}</h2>
+    <button type="button" class="link link--btn" (click)="onAction('view-completed', completed()[0].id)">
+      View completed
+    </button>
+  </header>
+
+  @for (g of completed(); track g.id) {
+  <div class="win">
+    <div class="win__top">
+      <app-icon-badge [icon]="g.iconComponent" [tone]="g.tone" [size]="40" />
+      <div>
+        <strong>{{ g.name }}</strong>
+        <small>{{ g.currentAmount | money }} of {{ g.targetAmount | money }} · {{ g.completedLabel }}</small>
+      </div>
+      <span class="pill">{{ g.percent }}%</span>
+    </div>
+    <div class="bar">
+      <span [class]="'tone-' + g.tone" [style.width.%]="g.percent"></span>
+    </div>
+  </div>
+  }
+
+  <p class="win__note">
+    You made it happen. Completed savings stay in your savings total until you record spending.
+  </p>
+</section>
+}
+
+@if (contributionNote()) {
+<p class="foot-note">{{ contributionNote() }}</p>
+}

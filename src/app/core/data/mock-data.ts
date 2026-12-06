@@ -56,6 +56,35 @@ export const EXPENSES_SEED: Expense[] = [...history.expenses, ...JUNE_EXPENSES];
 export const INCOMES_SEED: Income[] = [...history.incomes, ...JUNE_INCOMES];
 
 export const GOALS_SEED: Goal[] = [
-  { id: 1, name: 'New Laptop', icon: 'laptop', tone: 'purple', targetAmount: 2400, currentAmount: 1800, dueDate: '2026-09-30' },
-  { id: 2, name: 'Vacation', icon: 'plane', tone: 'blue', targetAmount: 3000, currentAmount: 1200, dueDate: '2026-12-15' },
+  {
+    id: 1, name: 'New Laptop', icon: 'laptop', tone: 'purple',
+    targetAmount: 2400, startingAmount: 1400, currentAmount: 1800, dueDate: '2026-09-30',
+    notes: 'A laptop for work and everything after.',
+    contributions: [{ id: 1, amount: 400, date: '2026-06-20', note: 'Freelance savings' }],
+  },
+  {
+    id: 2, name: 'Vacation', icon: 'plane', tone: 'blue',
+    targetAmount: 3000, startingAmount: 900, currentAmount: 1200, dueDate: '2026-12-15',
+    contributions: [{ id: 1, amount: 300, date: '2026-06-15' }],
+  },
+  {
+    id: 3, name: 'Emergency Fund', icon: 'shield', tone: 'green',
+    targetAmount: 10000, startingAmount: 4340, currentAmount: 5000, dueDate: '2027-06-30',
+    contributions: [{ id: 1, amount: 660, date: '2026-06-10' }],
+  },
+  {
+    id: 4, name: 'New Car', icon: 'car', tone: 'peach',
+    targetAmount: 18000, startingAmount: 900, currentAmount: 1000, dueDate: '2028-12-31',
+    contributions: [{ id: 1, amount: 100, date: '2026-06-05' }],
+  },
+  {
+    id: 5, name: 'Home office', icon: 'sofa', tone: 'green',
+    targetAmount: 600, startingAmount: 0, currentAmount: 600, dueDate: '2026-05-31',
+    notes: 'A little more comfort for your everyday.',
+    contributions: [
+      { id: 1, amount: 450, date: '2026-03-10', note: 'Jan–May contributions' },
+      { id: 2, amount: 150, date: '2026-05-28' },
+    ],
+    completedDate: '2026-05-28',
+  },
 ];

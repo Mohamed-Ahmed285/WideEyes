@@ -97,11 +97,16 @@ export class DashboardService {
     return [...inc, ...exp].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
   });
 
-  readonly goals = computed(() =>
-    this.goalService.items().map(g => ({
-      ...g,
-      percent: Math.round((g.currentAmount * 100) / g.targetAmount),
-      remaining: g.targetAmount - g.currentAmount,
-    })),
+    readonly goals = computed(() =>
+    this.goalService
+      .items()
+      .filter(g => !g.completedDate)
+      .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+      .slice(0, 2)
+      .map(g => ({
+        ...g,
+        percent: Math.round((g.currentAmount * 100) / g.targetAmount),
+        remaining: g.targetAmount - g.currentAmount,
+      })),
   );
 }

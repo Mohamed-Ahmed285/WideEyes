@@ -73,3 +73,9 @@ export function formatLongDay(iso: string): string {
   const [y, m, d] = parts(iso);
   return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
+
+/** Today's date as 'YYYY-MM-DD' in the user's local time. */
+export function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
