@@ -1,8 +1,14 @@
+import { displaySettings } from '../../core/state/display-settings';
+
+
+
+
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
+const pad2 = (n: number) => String(n).padStart(2, '0');
 const parts = (iso: string) => iso.split('-').map(Number);
 
 /** '2026-06' -> 'June 2026' */
@@ -25,9 +31,26 @@ export function previousMonth(ym: string): string {
 }
 
 /** '2026-06-08' -> 'Jun 08, 2026' (no Date object, so no timezone surprises) */
+/** '2026-06-08' -> 'Jun 08, 2026' (or the format chosen in Settings). No Date object, so no timezone surprises. */
 export function formatDay(iso: string): string {
   const [y, m, d] = parts(iso);
-  return `${MONTHS[m - 1].slice(0, 3)} ${String(d).padStart(2, '0')}, ${y}`;
+  switch (displaySettings().dateFormat) {
+    case 'DD/MM/YYYY': return `${pad2(d)}/${pad2(m)}/${y}`;
+    case 'MM/DD/YYYY': return `${pad2(m)}/${pad2(d)}/${y}`;
+    case 'YYYY-MM-DD': return `${y}-${pad2(m)}-${pad2(d)}`;
+    default: return `${MONTHS[m - 1].slice(0, 3)} ${pad2(d)}, ${y}`;
+  }
+}
+
+/** '2026-06-08' -> 'Jun 08' (the same format as formatDay, without the year). */
+export function formatShortDay(iso: string): string {
+  const [, m, d] = parts(iso);
+  switch (displaySettings().dateFormat) {
+    case 'DD/MM/YYYY': return `${pad2(d)}/${pad2(m)}`;
+    case 'MM/DD/YYYY': return `${pad2(m)}/${pad2(d)}`;
+    case 'YYYY-MM-DD': return `${pad2(m)}-${pad2(d)}`;
+    default: return `${MONTHS[m - 1].slice(0, 3)} ${pad2(d)}`;
+  }
 }
 
 export function percentChange(current: number, previous: number): number {
@@ -40,7 +63,6 @@ export function formatPercent(value: number): string {
   return `${sign}${Math.abs(value).toFixed(1)}%`;
 }
 
-const pad2 = (n: number) => String(n).padStart(2, '0');
 
 /** '2026-06' -> 'June' */
 export function monthName(ym: string): string {

@@ -1,11 +1,12 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { SettingsService } from './core/services/settings.service';import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { providePrimeNG } from 'primeng/config';
 import { MessageService } from 'primeng/api';
 import { definePreset } from '@primeuix/themes';
 import Aura from '@primeuix/themes/aura';
 import { routes } from './app.routes';
+
 
 const WideEyesPreset = definePreset(Aura, {
   semantic: {
@@ -32,6 +33,9 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(),
+     provideAppInitializer(() => {
+      inject(SettingsService); // applies saved display settings (compact rows, colours) at startup
+    }),
     MessageService,
     providePrimeNG({
       theme: { preset: WideEyesPreset, options: { darkModeSelector: false } },

@@ -1,0 +1,274 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+.page-head--tight {
+  margin-bottom: 20px;
+}
+
+/* ---------- Section tabs ---------- */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--we-border);
+}
+
+.tab {
+  margin-bottom: -1px;
+  padding: 0 0 12px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font: 400 13px var(--font-body);
+  color: var(--we-muted);
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--we-ink);
+}
+
+.tab.is-active {
+  font-weight: 600;
+  color: var(--we-ink);
+  border-bottom-color: var(--we-ink);
+}
+
+/* ---------- Cards ---------- */
+.card {
+  margin-bottom: 24px;
+  padding: 28px 24px;
+  scroll-margin-top: 90px;
+}
+
+.card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.card__sub {
+  margin: 18px 0 20px;
+  font-size: 12px;
+  color: var(--we-muted);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 24px;
+}
+
+.grid-2__full {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.hint {
+  display: block;
+  margin: -6px 0 0;
+}
+
+/* Fields in this page are a little taller than the auth forms, like the design */
+.we-form {
+  --p-inputtext-padding-y: 0.85rem;
+}
+
+.we-form .we-field {
+  margin-bottom: 16px;
+}
+
+.field-select {
+  width: 100%;
+  --p-select-border-radius: 8px;
+  --p-select-border-color: var(--we-border);
+  --p-select-padding-x: 1rem;
+  --p-select-padding-y: 0.8rem;
+  font-size: 14px;
+}
+
+/* Fields look the same when locked (before "Edit profile") */
+.profile {
+  --p-inputtext-disabled-background: #fff;
+  --p-inputtext-disabled-color: var(--we-ink);
+}
+
+.profile input.p-inputtext:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* ---------- Personal information ---------- */
+.who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 22px 0 22px;
+}
+
+.who__avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--we-yellow);
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.who strong {
+  display: block;
+  font-size: 14px;
+}
+
+.who small {
+  font-size: 11.5px;
+  color: var(--we-muted);
+}
+
+.who__camera {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--we-ink);
+}
+
+/* ---------- Appearance ---------- */
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 22px 0 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--we-border);
+}
+
+.theme strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.theme small {
+  font-size: 11.5px;
+  color: var(--we-muted);
+}
+
+.theme__thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 88px;
+  height: 60px;
+  overflow: hidden;
+  border: 2px solid var(--we-ink);
+  border-radius: 8px;
+  background: #f6f6f4;
+}
+
+.theme__thumb i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14px;
+  background: #fff;
+}
+
+.theme__thumb b {
+  position: absolute;
+  top: 8px;
+  left: 22px;
+  right: 8px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--we-purple);
+}
+
+.theme__tag {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--we-lavender);
+  font-size: 11px;
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.checks .we-check {
+  cursor: pointer;
+}
+
+/* ---------- Account ---------- */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 20px 0 0;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--we-border);
+}
+
+.row strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.row small {
+  font-size: 11.5px;
+  color: var(--we-muted);
+}
+
+.danger {
+  padding-top: 22px;
+}
+
+.danger h3 {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #c0283d;
+}
+
+.danger p {
+  margin: 0 0 18px;
+  font-size: 12px;
+  color: var(--we-muted);
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 639px) {
+  .card {
+    padding: 22px 18px;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .actions .btn {
+    flex: 0 1 auto;
+  }
+
+  .row {
+    align-items: flex-start;
+  }
+}

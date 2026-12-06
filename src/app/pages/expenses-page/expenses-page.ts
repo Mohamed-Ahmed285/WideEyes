@@ -14,7 +14,7 @@ import { Pagination } from '../../shared/components/pagination/pagination';
 import { StatCard, StatCardData } from '../../shared/components/stat-card/stat-card';
 import { MoneyPipe, formatMoney } from '../../shared/pipes/money.pipe';
 import {
-  daysInMonth, formatDay, formatMonth, formatPercent, monthName,
+  daysInMonth, formatDay, formatShortDay, formatMonth, formatPercent, monthName,
   percentChange, previousMonth, shortMonth,
 } from '../../shared/utils/date.utils';
 
@@ -125,7 +125,7 @@ export class ExpensesPage {
       .map(e => {
         const meta = findCategory(e.category);
         const day = formatDay(e.date);
-        return { ...e, icon: meta.icon, tone: meta.tone, dateLabel: day, shortDate: day.slice(0, 6) };
+        return { ...e, icon: meta.icon, tone: meta.tone, dateLabel: day, shortDate: formatShortDay(e.date) };
       });
   });
 

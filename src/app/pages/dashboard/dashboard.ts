@@ -10,8 +10,8 @@ import { Tone, TONE_HEX } from '../../core/constants/palette';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { IconBadge } from '../../shared/components/icon-badge/icon-badge';
 import { StatCard } from '../../shared/components/stat-card/stat-card';
-import { MoneyPipe, formatMoney } from '../../shared/pipes/money.pipe';
-import { formatDay, formatPercent } from '../../shared/utils/date.utils';
+import { MoneyPipe, currencySymbol, formatMoney } from '../../shared/pipes/money.pipe';
+import { formatDay, formatPercent ,formatShortDay } from '../../shared/utils/date.utils';
 
 interface StatCardData {
   label: string;
@@ -86,7 +86,7 @@ export class Dashboard {
           stepSize: 2000,
           color: '#6b6b76',
           font: { size: 11 },
-          callback: (v: string | number) => (Number(v) === 0 ? '$0' : `$${Number(v) / 1000}k`),
+          callback: (v: string | number) => Number(v) === 0 ? `${currencySymbol()}0` : `${currencySymbol()}${Number(v) / 1000}k`,
         },
       },
     },
@@ -116,7 +116,7 @@ export class Dashboard {
     this.dash.recent().map(t => {
       const meta = findCategory(t.category);
       const day = formatDay(t.date);
-      return { ...t, icon: meta.icon, tone: meta.tone, dateLabel: day, shortDate: day.slice(0, 6) };
+      return { ...t, icon: meta.icon, tone: meta.tone, dateLabel: day, shortDate: formatShortDay(t.date) };
     }),
   );
 

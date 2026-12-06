@@ -489,3 +489,30 @@ body {
     display: grid;
   }
 }
+
+/* ---------- Appearance settings (toggled on <body> by SettingsService) ---------- */
+body.compact-rows .hrow {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+body.compact-rows .hrow--head {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+body.compact-rows .tx__row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+body.compact-rows .hrow app-icon-badge .badge,
+body.compact-rows .tx__row app-icon-badge .badge {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+body.no-category-colors .hrow .badge,
+body.no-category-colors .tx__row .badge {
+  background: #efeff1;
+}
