@@ -7,6 +7,7 @@ import { InputNumber } from 'primeng/inputnumber';
 import { Textarea } from 'primeng/textarea';
 import { LucideTarget } from '@lucide/angular';
 import { GOAL_ICONS } from '../../../core/constants/categories';
+import { goalProgress } from '../../../core/models/goal';
 import { DialogService } from '../../../core/services/dialog.service';
 import { GoalService } from '../../../core/services/goal.service';
 import { NUMBER_LOCALES, displaySettings } from '../../../core/state/display-settings';
@@ -61,14 +62,14 @@ export class GoalContributionDialog {
     const g = this.goal();
     if (!g) return null;
     const after = g.currentAmount + Math.max(0, this.amount() ?? 0);
-    const percent = Math.min(100, Math.round((after * 100) / g.targetAmount));
+    const { percent, label } = goalProgress(after, g.targetAmount);
     const remaining = Math.max(0, g.targetAmount - after);
 
     return {
       icon: GOAL_ICONS[g.icon] ?? LucideTarget,
       before: `${formatMoney(g.currentAmount)} saved before this contribution · Target ${formatMoney(g.targetAmount)}`,
       preview:
-        `After contribution: ${formatMoney(after)} saved · ${percent}% funded · ` +
+        `After contribution: ${formatMoney(after)} saved · ${label} funded · ` +
         (remaining > 0 ? `${formatMoney(remaining)} remaining` : 'goal reached'),
       percent,
     };
@@ -91,16 +92,16 @@ export class GoalContributionDialog {
     const dialog = this.dialogs.state();
     this.saving.set(true);
     try {
-      await this.service.contribute(g.id, {
+      const saved = await this.service.contribute(g.id, {
         amount,
         date: dateToIso(v.date as Date),
         note: v.notes?.trim() || undefined,
       });
-      const percent = Math.min(100, Math.round(((g.currentAmount + amount) * 100) / g.targetAmount));
+      const { label } = goalProgress(saved.currentAmount, saved.targetAmount);
       this.messages.add({
         severity: 'success',
-        summary: `${formatMoney(amount)} closer to ${g.name}.`,
-        detail: `Contribution added. You’re now ${percent}% of the way there.`,
+        summary: `${formatMoney(amount, 2)} closer to ${saved.name}.`,
+        detail: `Contribution added. You’re now ${label} of the way there.`,
         life: 4000,
       });
       if (this.dialogs.state() === dialog) this.dialogs.close();

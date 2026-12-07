@@ -126,7 +126,7 @@
     </div>
     <div class="goal__amount">
       <strong>{{ g.currentAmount | money }}</strong>
-      <span>{{ g.percent }}%</span>
+      <span>{{ g.progressLabel }}</span>
     </div>
     <div class="bar"><span [class]="'tone-' + g.tone" [style.width.%]="g.percent"></span></div>
     <div class="goal__foot">

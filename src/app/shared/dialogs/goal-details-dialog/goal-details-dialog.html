@@ -12,7 +12,7 @@
     </div>
     <div class="gd__amount">
       <strong>{{ v.total }}</strong>
-      <span>{{ v.percent }}%</span>
+      <span>{{ v.progressLabel }}</span>
     </div>
     <div class="bar"><span [class]="'tone-' + v.goal.tone" [style.width.%]="v.percent"></span></div>
     <div class="gd__foot">
@@ -74,7 +74,7 @@
       }
     </dl>
     <p class="done__note">
-      {{ v.percent }}% funded. Your completed savings are still included in your {{ v.savingsTotal }} total.
+      {{ v.progressLabel }} funded. Your completed savings are still included in your {{ v.savingsTotal }} total.
     </p>
   </div>
 

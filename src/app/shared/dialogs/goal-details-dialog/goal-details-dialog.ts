@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { LucidePartyPopper, LucidePlus, LucideTarget } from '@lucide/angular';
 import { GOAL_ICONS } from '../../../core/constants/categories';
+import { goalProgress } from '../../../core/models/goal';
 import { DashboardService } from '../../../core/services/dashboard.service';
 import { DialogService } from '../../../core/services/dialog.service';
 import { GoalService } from '../../../core/services/goal.service';
@@ -68,7 +69,7 @@ export class GoalDetailsDialog {
     if (!g) return null;
 
     const done = !!g.completedDate;
-    const percent = Math.min(100, Math.round((g.currentAmount * 100) / g.targetAmount));
+    const { percent, label } = goalProgress(g.currentAmount, g.targetAmount);
     const remaining = Math.max(0, g.targetAmount - g.currentAmount);
     const sorted = [...g.contributions].sort((a, b) => a.date.localeCompare(b.date));
 
@@ -93,6 +94,7 @@ export class GoalDetailsDialog {
       icon: GOAL_ICONS[g.icon] ?? LucideTarget,
       done,
       percent,
+      progressLabel: label,
       remaining,
       dueLabel: formatDay(g.dueDate),
       completedLabel: g.completedDate ? formatDay(g.completedDate) : '',

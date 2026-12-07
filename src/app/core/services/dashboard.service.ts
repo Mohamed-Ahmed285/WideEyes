@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ActivityItem } from '../models/activity';
+import { goalProgress } from '../models/goal';
 import { formatMonth, percentChange, previousMonth, shortMonth } from '../../shared/utils/date.utils';
 import { AuthService } from './auth.service';
 import { ExpenseService } from './expense.service';
@@ -100,10 +101,9 @@ export class DashboardService {
       .filter(g => !g.completedDate)
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
       .slice(0, 2)
-      .map(g => ({
-        ...g,
-        percent: Math.round((g.currentAmount * 100) / g.targetAmount),
-        remaining: g.targetAmount - g.currentAmount,
-      })),
+      .map(g => {
+        const { percent, label } = goalProgress(g.currentAmount, g.targetAmount);
+        return { ...g, percent, progressLabel: label, remaining: g.targetAmount - g.currentAmount };
+      }),
   );
 }

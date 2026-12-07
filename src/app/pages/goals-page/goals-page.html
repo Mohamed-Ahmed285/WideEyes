@@ -38,10 +38,10 @@
 
     <div class="goal__amount">
       <strong>{{ g.currentAmount | money }}</strong>
-      <span>{{ g.percent }}%</span>
+      <span>{{ g.progressLabel }}</span>
     </div>
     <div class="bar" role="progressbar" [attr.aria-label]="g.name + ' progress'" aria-valuemin="0" aria-valuemax="100"
-      [attr.aria-valuenow]="g.percent">
+      [attr.aria-valuenow]="g.percent" [attr.aria-valuetext]="g.progressLabel">
       <span [class]="'tone-' + g.tone" [style.width.%]="g.percent"></span>
     </div>
     <div class="goal__foot">
@@ -90,7 +90,7 @@
         <strong>{{ g.name }}</strong>
         <small>{{ g.currentAmount | money }} of {{ g.targetAmount | money }} · {{ g.completedLabel }}</small>
       </div>
-      <span class="pill">{{ g.percent }}%</span>
+      <span class="pill">{{ g.progressLabel }}</span>
     </div>
     <div class="bar">
       <span [class]="'tone-' + g.tone" [style.width.%]="g.percent"></span>

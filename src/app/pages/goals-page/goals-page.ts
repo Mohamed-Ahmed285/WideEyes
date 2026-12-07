@@ -8,7 +8,7 @@ import { Menu } from 'primeng/menu';
 import { DialogService } from '../../core/services/dialog.service';
 import { GOAL_ICONS } from '../../core/constants/categories';
 import { DEFAULT_MONTH } from '../../core/constants/period';
-import { Goal } from '../../core/models/goal';
+import { Goal, goalProgress } from '../../core/models/goal';
 import { GoalService } from '../../core/services/goal.service';
 import { IconBadge } from '../../shared/components/icon-badge/icon-badge';
 import { StatCard, StatCardData } from '../../shared/components/stat-card/stat-card';
@@ -30,11 +30,12 @@ export class GoalsPage {
 
   /** Adds everything the template needs to a goal. */
   private toView(g: Goal) {
-    const percent = Math.min(100, Math.round((g.currentAmount * 100) / g.targetAmount));
+    const { percent, label } = goalProgress(g.currentAmount, g.targetAmount);
     return {
       ...g,
       iconComponent: GOAL_ICONS[g.icon] ?? LucideTarget,
       percent,
+      progressLabel: label,
       remaining: Math.max(0, g.targetAmount - g.currentAmount),
       dueLabel: formatDay(g.dueDate),
       completedLabel: g.completedDate ? `Completed ${formatLongDay(g.completedDate)}` : '',

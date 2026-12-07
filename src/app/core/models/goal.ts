@@ -20,3 +20,9 @@ export interface Goal {
   contributions: Contribution[];
   completedDate?: string; // YYYY-MM-DD, present once the goal is marked complete
 }
+
+export function goalProgress(saved: number, target: number): { percent: number; label: string } {
+  const percent = target > 0 ? Math.min(100, Math.max(0, (saved / target) * 100)) : 0;
+  const label = percent > 0 && percent < 1 ? '<1%' : `${Math.round(percent)}%`;
+  return { percent, label };
+}
