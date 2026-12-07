@@ -57,3 +57,17 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Firebase setup for WideEyes
+
+The app uses the Firebase Web SDK with Email/Password Authentication and the default Cloud Firestore database in `wide-eyes-82d75`. Before running the app against that project:
+
+1. In Firebase Console → Authentication → Sign-in method, enable Email/Password. In Authentication settings, add `localhost` under Authorized domains for local testing.
+2. In Firebase Console → Firestore → Rules, replace the starting rules with [firestore.rules](firestore.rules) and click **Publish**. With Firebase CLI access to the project, you can also run `firebase deploy --only firestore:rules --project wide-eyes-82d75`.
+3. Run `npm ci` and `npm start`, open `http://localhost:4200`, and register a demo account. New accounts start with empty lists.
+
+### CRUD demo
+
+Use Expenses to add an expense, reload and read it back, edit the amount, then delete it and reload again. Check that the dashboard updates and that a second account has its own empty list. The shared Firestore service uses `addDoc` for create, `onSnapshot` for read, `updateDoc` for update, and `deleteDoc` for delete. The SDK supplies these operations for both transaction screens and savings goals.
+
+Use Settings → Delete account to test account removal. Confirm your password. WideEyes removes the profile, preferences, expenses, income, and goals associated with the account before deleting its Firebase Authentication account. For a meaningful check, create a few sample records first and confirm in the console that both the Auth user and its Firestore records are gone.

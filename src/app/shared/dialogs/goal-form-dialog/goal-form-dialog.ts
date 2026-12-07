@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, input } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import {
   AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators,
 } from '@angular/forms';
@@ -30,7 +30,7 @@ function startingWithinTarget(group: AbstractControl): ValidationErrors | null {
 })
 export class GoalFormDialog implements OnInit {
   /** Set when editing an existing goal. */
-  readonly id = input<number>();
+  readonly id = input<string>();
 
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(GoalService);
@@ -96,7 +96,10 @@ export class GoalFormDialog implements OnInit {
     this.f.startingAmount.disable(); // savings only change through contributions
   }
 
-  protected submit(): void {
+  protected readonly saving = signal(false);
+
+  protected async submit(): Promise<void> {
+    if (this.saving()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -104,6 +107,7 @@ export class GoalFormDialog implements OnInit {
 
     const v = this.form.getRawValue();
     const existing = this.goal();
+    if (this.editing() && !existing) return;
     const choice = GOAL_CHOICES.find(c => c.icon === v.icon);
     const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -113,21 +117,25 @@ export class GoalFormDialog implements OnInit {
       tone: choice?.tone ?? existing?.tone ?? 'purple',
       targetAmount: round2(v.targetAmount ?? 0),
       dueDate: dateToIso(v.dueDate as Date),
-      notes: v.notes?.trim() || undefined,
+      notes: v.notes?.trim() ?? '',
     };
 
+    const dialog = this.dialogs.state();
+    this.saving.set(true);
     try {
       if (existing) {
-        this.service.update(existing.id, common);
+        await this.service.update(existing.id, common);
         this.messages.add({ severity: 'success', summary: 'Goal updated', detail: 'Your changes are saved.', life: 3500 });
       } else {
         const start = Math.max(0, round2(v.startingAmount ?? 0));
-        this.service.add({ ...common, startingAmount: start, currentAmount: start, contributions: [] });
+        await this.service.add({ ...common, startingAmount: start, currentAmount: start, contributions: [] });
         this.messages.add({ severity: 'success', summary: 'Goal created', detail: 'Your next chapter starts here.', life: 3500 });
       }
-      this.dialogs.close();
-    } catch {
-      this.messages.add({ severity: 'error', summary: 'Something didn’t save', detail: 'Your changes are still here. Please try again.', life: 4500 });
+      if (this.dialogs.state() === dialog) this.dialogs.close();
+    } catch (error) {
+      this.messages.add({ severity: 'error', summary: 'Something didn’t save', detail: error instanceof Error ? error.message : 'Please try again.', life: 4500 });
+    } finally {
+      this.saving.set(false);
     }
   }
 }

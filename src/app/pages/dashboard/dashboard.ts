@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, computed, inject } from '@angular/core';
 import { UIChart } from 'primeng/chart';
 import {
@@ -12,6 +12,7 @@ import { IconBadge } from '../../shared/components/icon-badge/icon-badge';
 import { StatCard } from '../../shared/components/stat-card/stat-card';
 import { MoneyPipe, currencySymbol, formatMoney } from '../../shared/pipes/money.pipe';
 import { formatDay, formatPercent ,formatShortDay } from '../../shared/utils/date.utils';
+import { displaySettings } from '../../core/state/display-settings';
 import { DialogService } from '../../core/services/dialog.service';
 
 
@@ -26,7 +27,7 @@ interface StatCardData {
 @Component({
   selector: 'app-dashboard',
   imports: [
-    DecimalPipe, MoneyPipe, UIChart, IconBadge, StatCard,
+    RouterLink, MoneyPipe, UIChart, IconBadge, StatCard,
     LucidePlus, LucideCalendar, LucideEllipsis, LucideLock,
   ],
   templateUrl: './dashboard.html',
@@ -42,14 +43,16 @@ export class Dashboard {
   protected readonly monthName = this.dash.monthName;
   protected readonly year = this.dash.year;
   protected readonly stats = this.dash.stats;
+  protected readonly loading = this.dash.loading;
+  protected readonly currency = computed(() => displaySettings().currency);
 
   protected readonly cards = computed<StatCardData[]>(() => {
     const s = this.dash.stats();
     return [
-      { label: 'Total Balance', value: formatMoney(s.balance), caption: `Available · ${formatMoney(s.balanceChange, 0, true)} this month`, icon: LucideWallet, tone: 'yellow' },
+      { label: 'Net Income', value: formatMoney(s.net, 0, true), caption: 'Income after expenses this month', icon: LucideWallet, tone: 'yellow' },
       { label: 'Total Income', value: formatMoney(s.income), caption: `${formatPercent(s.incomeChange)} vs last month`, icon: LucideArrowDownLeft, tone: 'green' },
       { label: 'Total Expenses', value: formatMoney(s.expense), caption: `${formatPercent(s.expenseChange)} vs last month`, icon: LucideArrowUpRight, tone: 'purple' },
-      { label: 'Total Savings', value: formatMoney(s.savings), caption: `${formatMoney(s.saved, 0, true)} saved this month`, icon: LucidePiggyBank, tone: 'peach' },
+      { label: 'Goal Savings', value: formatMoney(s.savings), caption: `${formatMoney(s.contributions)} contributed this month`, icon: LucidePiggyBank, tone: 'peach' },
     ];
   });
 

@@ -53,9 +53,9 @@ export class Register {
         this.messages.add({
           severity: 'success',
           summary: 'Account created',
-          detail: 'You can log in now.',
+          detail: 'Welcome to WideEyes.',
         });
-        this.router.navigateByUrl('/auth/login');
+        this.router.navigateByUrl('/dashboard');
       },
       error: (err: Error) => {
         this.loading.set(false);

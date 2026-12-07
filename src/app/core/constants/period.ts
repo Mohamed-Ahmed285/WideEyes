@@ -1,1 +1,3 @@
-export const DEFAULT_MONTH = '2026-06';
+import { todayIso } from '../../shared/utils/date.utils';
+
+export const DEFAULT_MONTH = todayIso().slice(0, 7);

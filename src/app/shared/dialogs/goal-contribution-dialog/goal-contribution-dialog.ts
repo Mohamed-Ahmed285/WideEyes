@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -30,7 +30,7 @@ import { dateToIso, datePickerFormat, defaultEntryDate, isoToDate } from '../../
   `,
 })
 export class GoalContributionDialog {
-  readonly id = input.required<number>();
+  readonly id = input.required<string>();
 
   private readonly fb = inject(FormBuilder);
   private readonly service = inject(GoalService);
@@ -74,7 +74,10 @@ export class GoalContributionDialog {
     };
   });
 
-  protected submit(): void {
+  protected readonly saving = signal(false);
+
+  protected async submit(): Promise<void> {
+    if (this.saving()) return;
     const g = this.goal();
     if (!g) return;
     if (this.form.invalid) {
@@ -85,8 +88,10 @@ export class GoalContributionDialog {
     const v = this.form.getRawValue();
     const amount = Math.round((v.amount ?? 0) * 100) / 100;
 
+    const dialog = this.dialogs.state();
+    this.saving.set(true);
     try {
-      this.service.contribute(g.id, {
+      await this.service.contribute(g.id, {
         amount,
         date: dateToIso(v.date as Date),
         note: v.notes?.trim() || undefined,
@@ -98,9 +103,11 @@ export class GoalContributionDialog {
         detail: `Contribution added. You’re now ${percent}% of the way there.`,
         life: 4000,
       });
-      this.dialogs.close();
-    } catch {
-      this.messages.add({ severity: 'error', summary: 'Something didn’t save', detail: 'Your changes are still here. Please try again.', life: 4500 });
+      if (this.dialogs.state() === dialog) this.dialogs.close();
+    } catch (error) {
+      this.messages.add({ severity: 'error', summary: 'Something didn’t save', detail: error instanceof Error ? error.message : 'Please try again.', life: 4500 });
+    } finally {
+      this.saving.set(false);
     }
   }
 }

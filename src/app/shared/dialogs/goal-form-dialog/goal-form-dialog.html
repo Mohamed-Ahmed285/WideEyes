@@ -78,7 +78,7 @@
 
     <div class="dlg__footer">
       <button type="button" class="btn btn--ghost" (click)="dialogs.close()">Cancel</button>
-      <button type="submit" class="btn btn--dark">{{ editing() ? 'Save changes' : 'Create Goal' }}</button>
+      <button type="submit" class="btn btn--dark" [disabled]="saving()">{{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Create Goal' }}</button>
     </div>
   </form>
 </app-dialog-shell>

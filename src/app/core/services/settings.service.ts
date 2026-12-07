@@ -1,33 +1,29 @@
-import { Injectable } from '@angular/core';
-import { DisplaySettings, displaySettings, persistSettings } from '../state/display-settings';
+import { Injectable, effect, inject } from '@angular/core';
+import { DEFAULT_SETTINGS, DisplaySettings, displaySettings } from '../state/display-settings';
+import { AuthService } from './auth.service';
 
 type Preferences = Pick<DisplaySettings, 'currency' | 'dateFormat' | 'language' | 'numberFormat'>;
 type Appearance = Pick<DisplaySettings, 'showCategoryColors' | 'compactRows' | 'showCents'>;
 
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
+  private readonly auth = inject(AuthService);
   readonly settings = displaySettings.asReadonly();
 
   constructor() {
-    this.applyBodyClasses(displaySettings());
+    effect(() => {
+      const settings = { ...DEFAULT_SETTINGS, ...this.auth.displayPreferences() };
+      displaySettings.set(settings);
+      document.body.classList.toggle('compact-rows', settings.compactRows);
+      document.body.classList.toggle('no-category-colors', !settings.showCategoryColors);
+    });
   }
 
-  savePreferences(preferences: Preferences): void {
-    this.save({ ...displaySettings(), ...preferences });
+  savePreferences(preferences: Preferences): Promise<void> {
+    return this.auth.savePreferences(preferences);
   }
 
-  saveAppearance(appearance: Appearance): void {
-    this.save({ ...displaySettings(), ...appearance });
-  }
-
-  private save(next: DisplaySettings): void {
-    persistSettings(next);
-    this.applyBodyClasses(next);
-  }
-
-  /** Compact rows and category colours are plain CSS switches on <body> (see styles.css). */
-  private applyBodyClasses(s: DisplaySettings): void {
-    document.body.classList.toggle('compact-rows', s.compactRows);
-    document.body.classList.toggle('no-category-colors', !s.showCategoryColors);
+  saveAppearance(appearance: Appearance): Promise<void> {
+    return this.auth.savePreferences(appearance);
   }
 }

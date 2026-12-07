@@ -54,7 +54,7 @@ import { formatDay, formatShortDay, monthName } from '../../utils/date.utils';
   `,
 })
 export class GoalDetailsDialog {
-  readonly id = input.required<number>();
+  readonly id = input.required<string>();
 
   protected readonly dialogs = inject(DialogService);
   private readonly service = inject(GoalService);
@@ -107,10 +107,15 @@ export class GoalDetailsDialog {
   protected edit(): void { this.dialogs.open('goal-form', this.id()); }
   protected remove(): void { this.dialogs.open('goal-delete', this.id()); }
 
-  protected markComplete(): void {
+  protected async markComplete(): Promise<void> {
     const goal = this.view()?.goal;
     if (!goal) return;
-    this.service.markComplete(goal.id);
+    try {
+      await this.service.markComplete(goal.id);
+    } catch (error) {
+      this.messages.add({ severity: 'error', summary: 'Could not complete goal', detail: (error as Error).message });
+      return;
+    }
     this.messages.add({
       severity: 'success',
       summary: 'Goal completed',

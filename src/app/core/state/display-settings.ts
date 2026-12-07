@@ -58,29 +58,4 @@ export const NUMBER_LOCALES: Record<NumberFormat, string> = {
   '1 234,56': 'fr-FR',
 };
 
-const KEY = 'we_settings';
-
-function load(): DisplaySettings {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return { ...DEFAULT_SETTINGS, ...(raw ? JSON.parse(raw) : {}) };
-  } catch {
-    return { ...DEFAULT_SETTINGS };
-  }
-}
-
-/**
- * The single source of truth for display settings. It is a plain module-level signal so the
- * formatting helpers (formatMoney, formatDay) can read it without dependency injection:
- * any computed() or template that calls them re-runs automatically when a setting changes.
- */
-export const displaySettings = signal<DisplaySettings>(load());
-
-export function persistSettings(next: DisplaySettings): void {
-  displaySettings.set(next);
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    /* storage unavailable: the setting still applies for this session */
-  }
-}
+export const displaySettings = signal<DisplaySettings>(DEFAULT_SETTINGS);

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { MessageService } from 'primeng/api';
 import { DialogService, TxKind } from '../../../core/services/dialog.service';
 import { ExpenseService } from '../../../core/services/expense.service';
@@ -16,6 +16,7 @@ import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
         title="Delete transaction?"
         confirmLabel="Delete transaction"
         [message]="message()"
+        [pending]="saving()"
         (confirmed)="confirm()"
         (closed)="dialogs.close()"
       />
@@ -24,7 +25,7 @@ import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 })
 export class DeleteTransactionDialog {
   readonly kind = input.required<TxKind>();
-  readonly id = input.required<number>();
+  readonly id = input.required<string>();
 
   protected readonly dialogs = inject(DialogService);
   private readonly expenses = inject(ExpenseService);
@@ -56,14 +57,21 @@ export class DeleteTransactionDialog {
     );
   });
 
-  protected confirm(): void {
+  protected readonly saving = signal(false);
+
+  protected async confirm(): Promise<void> {
+    if (this.saving()) return;
+    const dialog = this.dialogs.state();
+    this.saving.set(true);
     try {
-      if (this.kind() === 'expense') this.expenses.remove(this.id());
-      else this.incomes.remove(this.id());
+      if (this.kind() === 'expense') await this.expenses.remove(this.id());
+      else await this.incomes.remove(this.id());
       this.messages.add({ severity: 'success', summary: 'Transaction deleted', detail: 'Your totals are up to date.', life: 3500 });
-      this.dialogs.close();
-    } catch {
-      this.messages.add({ severity: 'error', summary: 'Something didn’t save', detail: 'Your changes are still here. Please try again.', life: 4500 });
+      if (this.dialogs.state() === dialog) this.dialogs.close();
+    } catch (error) {
+      this.messages.add({ severity: 'error', summary: 'Something didn’t save', detail: error instanceof Error ? error.message : 'Please try again.', life: 4500 });
+    } finally {
+      this.saving.set(false);
     }
   }
 }

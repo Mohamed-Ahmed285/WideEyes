@@ -34,8 +34,8 @@ const SORT_OPTIONS: Option<SortKey>[] = [
 ];
 
 const SORTERS: Record<SortKey, (a: Income, b: Income) => number> = {
-  newest: (a, b) => b.date.localeCompare(a.date) || b.id - a.id,
-  oldest: (a, b) => a.date.localeCompare(b.date) || a.id - b.id,
+  newest: (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id),
+  oldest: (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
   highest: (a, b) => b.amount - a.amount,
   lowest: (a, b) => a.amount - b.amount,
 };
@@ -60,6 +60,7 @@ const SORTERS: Record<SortKey, (a: Income, b: Income) => number> = {
 })
 export class IncomePage {
   private readonly service = inject(IncomeService);
+  protected readonly loading = this.service.loading;
 
   protected readonly pageSize = PAGE_SIZE;
   protected readonly sortOptions = SORT_OPTIONS;
@@ -76,7 +77,7 @@ export class IncomePage {
   protected readonly page = signal(1);
 
   protected readonly monthOptions = computed<Option[]>(() => {
-    const months = [...new Set(this.service.items().map(i => i.date.slice(0, 7)))].sort().reverse();
+    const months = [...new Set([DEFAULT_MONTH, ...this.service.items().map(i => i.date.slice(0, 7))])].sort().reverse();
     return [{ label: 'All months', value: 'all' }, ...months.map(m => ({ label: formatMonth(m), value: m }))];
   });
 
@@ -184,7 +185,7 @@ export class IncomePage {
   });
 
   /** View / edit / delete / row menu. These open popups, which we add later. */
-  protected onAction(kind: 'view' | 'edit' | 'delete' | 'menu', id: number, event?: Event): void {
+  protected onAction(kind: 'view' | 'edit' | 'delete' | 'menu', id: string, event?: Event): void {
     switch (kind) {
       case 'view': this.dialogs.open('income-details', id); break;
       case 'edit': this.dialogs.open('income-form', id); break;

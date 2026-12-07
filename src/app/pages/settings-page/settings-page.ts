@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -94,6 +94,7 @@ export class SettingsPage {
     email: ['', [Validators.required, Validators.pattern(EMAIL_PATTERN)]],
     phone: ['', [Validators.pattern(PHONE_PATTERN)]],
     location: ['', [Validators.maxLength(80)]],
+    emailPassword: [''],
   });
 
   protected get p() {
@@ -101,16 +102,24 @@ export class SettingsPage {
   }
 
   constructor() {
-    this.resetProfile();
+    effect(() => {
+      const user = this.user();
+      if (!this.editing()) this.resetProfile(user);
+    });
+    effect(() => {
+      const settings = this.settingsService.settings();
+      if (this.prefsForm.pristine) this.prefsForm.patchValue(settings);
+      if (this.appearanceForm.pristine) this.appearanceForm.patchValue(settings);
+    });
   }
 
-  private resetProfile(): void {
-    const u = this.user();
+  private resetProfile(u = this.user()): void {
     this.profileForm.reset({
       fullName: u?.name ?? '',
       email: u?.email ?? '',
       phone: u?.phone ?? '',
       location: u?.location ?? '',
+      emailPassword: '',
     });
     this.profileForm.disable();
   }
@@ -134,13 +143,13 @@ export class SettingsPage {
     this.savingProfile.set(true);
 
     this.auth
-      .updateProfile({ name: v.fullName, email: v.email, phone: v.phone, location: v.location })
+      .updateProfile({ name: v.fullName, email: v.email, phone: v.phone, location: v.location }, v.emailPassword)
       .subscribe({
-        next: () => {
+        next: (emailChanged) => {
           this.savingProfile.set(false);
           this.editing.set(false);
           this.resetProfile();
-          this.messages.add({ severity: 'success', summary: 'Profile updated', detail: 'Your details are saved.' });
+          this.messages.add({ severity: 'success', summary: 'Profile updated', detail: emailChanged ? 'Check your new email address to confirm the change.' : 'Your details are saved.' });
         },
         error: (err: Error) => {
           this.savingProfile.set(false);
@@ -157,13 +166,20 @@ export class SettingsPage {
     numberFormat: this.settingsService.settings().numberFormat,
   });
 
-  protected savePreferences(): void {
-    this.settingsService.savePreferences(this.prefsForm.getRawValue());
-    this.messages.add({
-      severity: 'success',
-      summary: 'Preferences saved',
-      detail: 'Your numbers and dates now look the way you like.',
-    });
+  protected readonly savingPreferences = signal(false);
+
+  protected async savePreferences(): Promise<void> {
+    if (this.savingPreferences()) return;
+    this.savingPreferences.set(true);
+    try {
+      await this.settingsService.savePreferences(this.prefsForm.getRawValue());
+      this.prefsForm.markAsPristine();
+      this.messages.add({ severity: 'success', summary: 'Preferences saved' });
+    } catch {
+      this.messages.add({ severity: 'error', summary: 'Could not save preferences' });
+    } finally {
+      this.savingPreferences.set(false);
+    }
   }
 
   // ---------- Appearance ----------
@@ -173,9 +189,20 @@ export class SettingsPage {
     showCents: this.settingsService.settings().showCents,
   });
 
-  protected saveAppearance(): void {
-    this.settingsService.saveAppearance(this.appearanceForm.getRawValue());
-    this.messages.add({ severity: 'success', summary: 'Appearance saved', detail: 'Your changes are applied.' });
+  protected readonly savingAppearance = signal(false);
+
+  protected async saveAppearance(): Promise<void> {
+    if (this.savingAppearance()) return;
+    this.savingAppearance.set(true);
+    try {
+      await this.settingsService.saveAppearance(this.appearanceForm.getRawValue());
+      this.appearanceForm.markAsPristine();
+      this.messages.add({ severity: 'success', summary: 'Appearance saved' });
+    } catch {
+      this.messages.add({ severity: 'error', summary: 'Could not save appearance' });
+    } finally {
+      this.savingAppearance.set(false);
+    }
   }
 
   // ---------- Security ----------
@@ -218,13 +245,41 @@ export class SettingsPage {
   }
 
   // ---------- Account ----------
-  protected logout(): void {
-    this.auth.logout();
-    this.router.navigateByUrl('/auth/login');
+  protected readonly confirmingDelete = signal(false);
+  protected readonly deleting = signal(false);
+  protected readonly deletionPending = this.auth.deletingAccount;
+  protected readonly deleteForm = this.fb.nonNullable.group({
+    password: ['', Validators.required],
+  });
+
+  protected async logout(): Promise<void> {
+    try {
+      await this.auth.logout();
+      await this.router.navigateByUrl('/auth/login');
+    } catch {
+      this.messages.add({ severity: 'error', summary: 'Could not log out' });
+    }
   }
 
-  protected requestDelete(): void {
-    // Opens the "Delete your account?" confirmation dialog (Prototype step),
-    // which then calls auth.deleteAccount().
+  protected cancelDelete(): void {
+    this.deleteForm.reset();
+    this.confirmingDelete.set(false);
+  }
+
+  protected deleteAccount(): void {
+    if (this.deleteForm.invalid || this.deleting()) return;
+    this.deleting.set(true);
+    this.auth.deleteAccount(this.deleteForm.getRawValue().password).subscribe({
+      next: () => {
+        this.deleteForm.reset();
+        this.messages.add({ severity: 'success', summary: 'Account deleted' });
+        void this.router.navigateByUrl('/auth/login');
+      },
+      error: (error: Error) => {
+        this.deleting.set(false);
+        this.deleteForm.reset();
+        this.messages.add({ severity: 'error', summary: 'Could not delete account', detail: error.message });
+      },
+    });
   }
 }

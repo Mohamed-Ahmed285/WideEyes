@@ -1,11 +1,17 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { Observable, map, timer } from 'rxjs';
+import {
+  EmailAuthProvider, User as FirebaseUser, browserLocalPersistence, browserSessionPersistence,
+  createUserWithEmailAndPassword, deleteUser, onAuthStateChanged, reauthenticateWithCredential,
+  sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signOut, updatePassword,
+  updateProfile, verifyBeforeUpdateEmail,
+} from 'firebase/auth';
+import {
+  collection, deleteDoc, doc, getDocsFromServer, limit, onSnapshot, query, runTransaction, setDoc, updateDoc, writeBatch,
+} from 'firebase/firestore';
+import { defer, Observable } from 'rxjs';
+import { firebaseAuth, firestore, userCollections } from '../firebase/firebase';
 import { User } from '../models/user';
-import { todayIso } from '../../shared/utils/date.utils';
-
-interface StoredUser extends User {
-  password: string;
-}
+import { DisplaySettings } from '../state/display-settings';
 
 export interface ProfileChanges {
   name: string;
@@ -14,164 +20,174 @@ export interface ProfileChanges {
   location: string;
 }
 
-const USERS_KEY = 'we_users';
-const SESSION_KEY = 'we_session';
-
-/** Strips the password before a stored user leaves this service. */
-function toUser(stored: StoredUser): User {
-  const { password: _password, ...user } = stored;
-  return user;
+interface Profile {
+  name?: string;
+  phone?: string;
+  location?: string;
+  settings?: Partial<DisplaySettings>;
+  deleting?: boolean;
 }
 
-/**
- * Temporary mock backend (localStorage). Every method returns an Observable,
- * so later we can swap the internals for HttpClient or Firebase without
- * touching any component.
- */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly _currentUser = signal<User | null>(this.loadSession());
-  readonly currentUser = this._currentUser.asReadonly();
-  readonly isLoggedIn = computed(() => this._currentUser() !== null);
+  private readonly identity = signal<FirebaseUser | null>(null);
+  private readonly profile = signal<Profile>({});
+  private stopProfile?: () => void;
+
+  readonly ready: Promise<void>;
+  readonly uid = computed(() => this.identity()?.uid ?? null);
+  readonly displayPreferences = computed(() => this.profile().settings);
+  readonly deletingAccount = computed(() => this.profile().deleting === true);
+  readonly currentUser = computed<User | null>(() => {
+    const identity = this.identity();
+    if (!identity) return null;
+    const { name, phone, location } = this.profile();
+    const created = identity.metadata.creationTime;
+    return {
+      id: identity.uid,
+      name: name ?? identity.displayName ?? identity.email?.split('@')[0] ?? '',
+      email: identity.email ?? '',
+      phone,
+      location,
+      createdAt: created ? new Date(created).toISOString().slice(0, 10) : undefined,
+    };
+  });
+  readonly isLoggedIn = computed(() => this.uid() !== null);
+
+  constructor() {
+    this.ready = new Promise((resolve) => {
+      onAuthStateChanged(firebaseAuth, (user) => {
+        this.setIdentity(user);
+        resolve();
+      });
+    });
+  }
+
+  private setIdentity(user: FirebaseUser | null): void {
+    if (this.identity()?.uid === user?.uid) {
+      this.identity.set(user);
+      return;
+    }
+    this.stopProfile?.();
+    this.profile.set({});
+    this.identity.set(user);
+    if (user) {
+      this.stopProfile = onSnapshot(doc(firestore, 'users', user.uid), (snapshot) => {
+        if (this.uid() === user.uid) this.profile.set(snapshot.data() ?? {});
+      }, () => {
+        // Auth identity still supplies the account name and email if the profile cannot be read.
+      });
+    }
+  }
 
   register(data: { name: string; email: string; password: string }): Observable<User> {
-    return this.respond(() => {
-      const users = this.readUsers();
-      const email = data.email.trim().toLowerCase();
-
-      if (users.some(u => u.email === email)) {
-        throw new Error('An account with this email already exists.');
+    return defer(async () => {
+      const { user } = await createUserWithEmailAndPassword(firebaseAuth, data.email.trim(), data.password);
+      const name = data.name.trim();
+      try {
+        await updateProfile(user, { displayName: name });
+        await setDoc(doc(firestore, 'users', user.uid), { name });
+      } catch (error) {
+        // If the profile cannot be created, free the email address so registration can be retried.
+        await deleteUser(user);
+        throw error;
       }
-
-      const user: StoredUser = {
-        id: Date.now(),
-        name: data.name.trim(),
-        email,
-        password: data.password, // mock only: real password handling comes with the real backend
-        createdAt: todayIso(),
-      };
-      this.writeUsers([...users, user]);
-      return toUser(user);
+      this.setIdentity(user);
+      return { id: user.uid, name, email: user.email ?? data.email.trim() };
     });
   }
 
   login(email: string, password: string, remember: boolean): Observable<User> {
-    return this.respond(() => {
-      const found = this.readUsers().find(
-        u => u.email === email.trim().toLowerCase() && u.password === password,
-      );
-      if (!found) throw new Error('Incorrect email or password.');
-
-      const user = toUser(found);
-      this.clearSession();
-      (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, JSON.stringify(user));
-      this._currentUser.set(user);
-      return user;
+    return defer(async () => {
+      await setPersistence(firebaseAuth, remember ? browserLocalPersistence : browserSessionPersistence);
+      const { user } = await signInWithEmailAndPassword(firebaseAuth, email.trim(), password);
+      this.setIdentity(user);
+      return this.currentUser()!;
     });
   }
 
-  forgotPassword(_email: string): Observable<void> {
-    // Always succeeds, so the form never reveals which emails are registered.
-    return this.respond(() => undefined);
+  forgotPassword(email: string): Observable<void> {
+    return defer(() => sendPasswordResetEmail(firebaseAuth, email.trim()));
   }
 
-  logout(): void {
-    this.clearSession();
-    this._currentUser.set(null);
+  async logout(): Promise<void> {
+    await signOut(firebaseAuth);
+    this.setIdentity(null);
   }
 
-  // ---------- Settings & Profile ----------
-
-  updateProfile(changes: ProfileChanges): Observable<User> {
-    return this.respond(() => {
-      const current = this.requireUser();
-      const email = changes.email.trim().toLowerCase();
-      const users = this.readUsers();
-
-      if (users.some(u => u.id !== current.id && u.email === email)) {
-        throw new Error('Another account already uses this email.');
+  updateProfile(changes: ProfileChanges, password: string): Observable<boolean> {
+    return defer(async () => {
+      const user = this.requireUser();
+      const { name, phone, location, email } = changes;
+      const emailChanged = email.trim().toLowerCase() !== user.email?.toLowerCase();
+      if (emailChanged) {
+        if (!password) throw new Error('Enter your current password to change your email.');
+        await this.reauthenticate(password);
+        await verifyBeforeUpdateEmail(user, email.trim());
       }
-
-      const updated = users.map(u =>
-        u.id === current.id
-          ? { ...u, name: changes.name.trim(), email, phone: changes.phone.trim(), location: changes.location.trim() }
-          : u,
-      );
-      this.writeUsers(updated);
-
-      const saved = updated.find(u => u.id === current.id);
-      if (!saved) throw new Error('We could not find your account.');
-
-      const user = toUser(saved);
-      this.saveSession(user);
-      this._currentUser.set(user);
-      return user;
+      await updateDoc(doc(firestore, 'users', user.uid), {
+        name: name.trim(), phone: phone.trim(), location: location.trim(),
+      });
+      if (this.uid() === user.uid) {
+        this.profile.update((previous) => ({ ...previous, name: name.trim(), phone: phone.trim(), location: location.trim() }));
+      }
+      return emailChanged;
     });
   }
 
   changePassword(currentPassword: string, newPassword: string): Observable<void> {
-    return this.respond(() => {
-      const current = this.requireUser();
-      const users = this.readUsers();
-      const stored = users.find(u => u.id === current.id);
-
-      if (!stored) throw new Error('We could not find your account.');
-      if (stored.password !== currentPassword) throw new Error('Your current password is incorrect.');
-
-      this.writeUsers(users.map(u => (u.id === current.id ? { ...u, password: newPassword } : u)));
+    return defer(async () => {
+      const user = await this.reauthenticate(currentPassword);
+      await updatePassword(user, newPassword);
     });
   }
 
-  /** Removes the account and signs out. The Delete account dialog calls this. */
-  deleteAccount(): Observable<void> {
-    return this.respond(() => {
-      const current = this.requireUser();
-      this.writeUsers(this.readUsers().filter(u => u.id !== current.id));
-      this.clearSession();
-      this._currentUser.set(null);
+  async savePreferences(settings: Partial<DisplaySettings>): Promise<void> {
+    const user = this.requireUser();
+    await updateDoc(doc(firestore, 'users', user.uid), Object.fromEntries(
+      Object.entries(settings).map(([key, value]) => [`settings.${key}`, value]),
+    ));
+  }
+
+  deleteAccount(password: string): Observable<void> {
+    return defer(async () => {
+      const user = await this.reauthenticate(password);
+      const profileRef = doc(firestore, 'users', user.uid);
+      // Block new writes from other sessions before clearing the account's collections.
+      await runTransaction(firestore, async (transaction) => {
+        const profile = await transaction.get(profileRef);
+        if (profile.exists() && !profile.data()['deleting']) {
+          transaction.update(profileRef, { deleting: true });
+        }
+      });
+
+      for (const name of userCollections) {
+        const records = collection(profileRef, name);
+        while (true) {
+          const page = await getDocsFromServer(query(records, limit(200)));
+          if (page.empty) break;
+          const batch = writeBatch(firestore);
+          page.docs.forEach((record) => batch.delete(record.ref));
+          await batch.commit();
+        }
+      }
+
+      await deleteDoc(profileRef);
+      await deleteUser(user);
+      this.setIdentity(null);
     });
   }
 
-  // ---------- helpers ----------
-  private respond<T>(work: () => T): Observable<T> {
-    return timer(600).pipe(map(() => work())); // small delay to mimic a network call
-  }
-
-  private requireUser(): User {
-    const user = this._currentUser();
-    if (!user) throw new Error('Please log in again.');
+  private requireUser(): FirebaseUser {
+    const user = firebaseAuth.currentUser;
+    if (!user) throw new Error('Sign in to continue.');
     return user;
   }
 
-  private readUsers(): StoredUser[] {
-    try {
-      return JSON.parse(localStorage.getItem(USERS_KEY) ?? '[]');
-    } catch {
-      return [];
-    }
-  }
-
-  private writeUsers(users: StoredUser[]): void {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  }
-
-  private loadSession(): User | null {
-    const raw = localStorage.getItem(SESSION_KEY) ?? sessionStorage.getItem(SESSION_KEY);
-    try {
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  /** Keeps the session in whichever storage "Remember me" originally chose. */
-  private saveSession(user: User): void {
-    const store = localStorage.getItem(SESSION_KEY) ? localStorage : sessionStorage;
-    store.setItem(SESSION_KEY, JSON.stringify(user));
-  }
-
-  private clearSession(): void {
-    localStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem(SESSION_KEY);
+  private async reauthenticate(password: string): Promise<FirebaseUser> {
+    const user = this.requireUser();
+    if (!user.email) throw new Error('Your account does not have a sign-in email.');
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+    return user;
   }
 }

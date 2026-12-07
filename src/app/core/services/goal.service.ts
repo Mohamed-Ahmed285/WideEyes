@@ -1,41 +1,43 @@
-import { Injectable, signal } from '@angular/core';
-import { GOALS_SEED } from '../data/mock-data';
-import { Contribution, Goal } from '../models/goal';
+import { Injectable } from '@angular/core';
+import { runTransaction } from 'firebase/firestore';
 import { todayIso } from '../../shared/utils/date.utils';
+import { firestore } from '../firebase/firebase';
+import { Contribution, Goal } from '../models/goal';
+import { UserRecords } from './user-records';
 
 @Injectable({ providedIn: 'root' })
-export class GoalService {
-  private readonly _items = signal<Goal[]>(GOALS_SEED);
-  readonly items = this._items.asReadonly();
-
-  add(goal: Omit<Goal, 'id'>): void {
-    this._items.update(list => [...list, { ...goal, id: Math.max(0, ...list.map(g => g.id)) + 1 }]);
+export class GoalService extends UserRecords<Goal> {
+  constructor() {
+    super('goals');
   }
 
-  update(id: number, changes: Partial<Omit<Goal, 'id'>>): void {
-    this._items.update(list => list.map(g => (g.id === id ? { ...g, ...changes } : g)));
+  async contribute(id: string, contribution: Omit<Contribution, 'id'>): Promise<void> {
+    const reference = this.record(id);
+    const entry = { ...contribution, id: crypto.randomUUID() };
+    // Firestore transactions need a live connection and cannot resume after a reload.
+    const warnBeforeReload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', warnBeforeReload);
+    try {
+      await runTransaction(firestore, async (transaction) => {
+        const snapshot = await transaction.get(reference);
+        if (!snapshot.exists()) throw new Error('This goal no longer exists.');
+        const goal = snapshot.data() as Omit<Goal, 'id'>;
+        if (goal.completedDate) throw new Error('This goal is already complete.');
+        const currentAmount = Math.round((goal.currentAmount + entry.amount) * 100) / 100;
+        transaction.update(reference, {
+          currentAmount,
+          contributions: [...goal.contributions, entry],
+        });
+      });
+    } finally {
+      window.removeEventListener('beforeunload', warnBeforeReload);
+    }
   }
 
-  remove(id: number): void {
-    this._items.update(list => list.filter(g => g.id !== id));
-  }
-
-  /** Adds a contribution and keeps currentAmount in sync. */
-  contribute(id: number, contribution: Omit<Contribution, 'id'>): void {
-    this._items.update(list =>
-      list.map(g => {
-        if (g.id !== id) return g;
-        const nextId = Math.max(0, ...g.contributions.map(c => c.id)) + 1;
-        return {
-          ...g,
-          currentAmount: g.currentAmount + contribution.amount,
-          contributions: [...g.contributions, { ...contribution, id: nextId }],
-        };
-      }),
-    );
-  }
-
-  markComplete(id: number, date: string = todayIso()): void {
-    this.update(id, { completedDate: date });
+  markComplete(id: string, date = todayIso()): Promise<void> {
+    return this.update(id, { completedDate: date });
   }
 }

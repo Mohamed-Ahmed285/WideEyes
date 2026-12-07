@@ -1,14 +1,14 @@
 import { Tone } from '../constants/palette';
 
 export interface Contribution {
-  id: number;
+  id: string;
   amount: number;
   date: string; // YYYY-MM-DD
   note?: string;
 }
 
 export interface Goal {
-  id: number;
+  id: string;
   name: string;
   icon: string; // key of GOAL_ICONS
   tone: Tone;

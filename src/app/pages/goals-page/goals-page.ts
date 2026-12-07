@@ -25,6 +25,7 @@ type GoalAction = 'contribute' | 'details' | 'edit' | 'delete' | 'menu' | 'view-
 })
 export class GoalsPage {
   private readonly service = inject(GoalService);
+  protected readonly loading = this.service.loading;
   private readonly messages = inject(MessageService);
 
   /** Adds everything the template needs to a goal. */
@@ -120,7 +121,7 @@ export class GoalsPage {
     this.dialogs.open('goal-form');
   }
 
-  protected onAction(kind: GoalAction, id: number, event?: Event): void {
+  protected onAction(kind: GoalAction, id: string, event?: Event): void {
     switch (kind) {
       case 'contribute': this.dialogs.open('goal-contribution', id); break;
       case 'details':
@@ -140,10 +141,15 @@ export class GoalsPage {
     }
   }
 
-  protected markComplete(id: number): void {
+  protected async markComplete(id: string): Promise<void> {
     const goal = this.service.items().find(g => g.id === id);
     if (!goal) return;
-    this.service.markComplete(id);
+    try {
+      await this.service.markComplete(id);
+    } catch (error) {
+      this.messages.add({ severity: 'error', summary: 'Could not complete goal', detail: (error as Error).message });
+      return;
+    }
     this.messages.add({
       severity: 'success',
       summary: 'Goal completed',

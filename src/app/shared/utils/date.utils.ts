@@ -1,5 +1,4 @@
 import { displaySettings } from '../../core/state/display-settings';
-import { DEFAULT_MONTH } from '../../core/constants/period';
 
 
 
@@ -122,14 +121,4 @@ export function datePickerFormat(): string {
   }
 }
 
-/**
- * Default date for a new entry. The mock data lives in DEFAULT_MONTH (June 2026), so today's day is
- * placed inside that month; otherwise a new entry would not show up in the dashboard totals.
- * Remove this once the app uses the real current month.
- */
-export function defaultEntryDate(): string {
-  const today = todayIso();
-  if (today.startsWith(DEFAULT_MONTH)) return today;
-  const day = Math.min(Number(today.slice(8)), daysInMonth(DEFAULT_MONTH));
-  return `${DEFAULT_MONTH}-${pad2(day)}`;
-}
+export const defaultEntryDate = todayIso;

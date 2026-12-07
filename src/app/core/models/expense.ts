@@ -2,7 +2,7 @@ export type PaymentMethod = 'Credit card' | 'Debit card' | 'Bank transfer' | 'Ca
 export const PAYMENT_METHODS: PaymentMethod[] = ['Credit card', 'Debit card', 'Bank transfer', 'Cash'];
 
 export interface Expense {
-  id: number;
+  id: string;
   title: string;
   category: string;
   amount: number;

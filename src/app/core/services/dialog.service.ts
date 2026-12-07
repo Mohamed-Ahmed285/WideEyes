@@ -17,7 +17,7 @@ export type DialogType =
 
 export interface DialogState {
   type: DialogType;
-  id?: number; // present when editing, viewing or deleting an existing item
+  id?: string; // present when editing, viewing or deleting an existing item
 }
 
 @Injectable({ providedIn: 'root' })
@@ -25,7 +25,7 @@ export class DialogService {
   private readonly _state = signal<DialogState | null>(null);
   readonly state = this._state.asReadonly();
 
-  open(type: DialogType, id?: number): void {
+  open(type: DialogType, id?: string): void {
     this._state.set({ type, id });
   }
 

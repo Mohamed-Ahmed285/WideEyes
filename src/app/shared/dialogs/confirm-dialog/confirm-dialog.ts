@@ -21,8 +21,8 @@ import { DialogShell } from '../../components/dialog-shell/dialog-shell';
 
       <div class="dlg__footer dlg__footer--stack">
         <button type="button" class="btn btn--ghost" (click)="closed.emit()">Cancel</button>
-        <button type="button" class="btn btn--danger" [disabled]="!canConfirm()" (click)="confirmed.emit()">
-          {{ confirmLabel() }}
+        <button type="button" class="btn btn--danger" [disabled]="pending() || !canConfirm()" (click)="confirmed.emit()">
+          {{ pending() ? 'Deleting…' : confirmLabel() }}
         </button>
       </div>
     </app-dialog-shell>
@@ -40,6 +40,7 @@ import { DialogShell } from '../../components/dialog-shell/dialog-shell';
 export class ConfirmDialog {
   readonly title = input.required<string>();
   readonly message = input.required<string>();
+  readonly pending = input(false);
   readonly confirmLabel = input('Delete');
   /** When set, the person must type this exact text before the button works (e.g. DELETE). */
   readonly requireText = input('');

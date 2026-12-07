@@ -8,9 +8,6 @@ import { IncomeService } from './income.service';
 import { DEFAULT_MONTH } from '../constants/period';
 
 
-// Mock account figures until savings tracking exists
-const ACCOUNT = { openingBalance: 10000, totalSavings: 9600, movedToSavings: 1460 };
-
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly expenses = inject(ExpenseService);
@@ -18,8 +15,8 @@ export class DashboardService {
   private readonly goalService = inject(GoalService);
   private readonly auth = inject(AuthService);
 
-  /** Selected month (YYYY-MM). The month picker will change this later. */
   readonly month = signal(DEFAULT_MONTH);
+  readonly loading = computed(() => this.expenses.loading() || this.incomes.loading() || this.goalService.loading());
   readonly monthLabel = computed(() => formatMonth(this.month()));
   readonly monthName = computed(() => this.monthLabel().split(' ')[0]);
   readonly year = computed(() => this.month().slice(0, 4));
@@ -43,7 +40,11 @@ export class DashboardService {
     const income = this.sumIncomes(ym);
     const expense = this.sumExpenses(ym);
     const net = income - expense;
-    const balance = ACCOUNT.openingBalance + net - ACCOUNT.movedToSavings;
+    const goals = this.goalService.items();
+    const savings = goals.reduce((total, goal) => total + goal.currentAmount, 0);
+    const contributions = goals.flatMap((goal) => goal.contributions)
+      .filter((entry) => entry.date.startsWith(ym))
+      .reduce((total, entry) => total + entry.amount, 0);
     const count =
       this.expenses.items().filter(e => e.date.startsWith(ym)).length +
       this.incomes.items().filter(i => i.date.startsWith(ym)).length;
@@ -52,14 +53,10 @@ export class DashboardService {
       income,
       expense,
       net,
-      balance,
-      opening: ACCOUNT.openingBalance,
-      balanceChange: balance - ACCOUNT.openingBalance,
       incomeChange: percentChange(income, this.sumIncomes(prev)),
       expenseChange: percentChange(expense, this.sumExpenses(prev)),
-      savings: ACCOUNT.totalSavings,
-      saved: ACCOUNT.movedToSavings,
-      savedRate: income ? (ACCOUNT.movedToSavings * 100) / income : 0,
+      savings,
+      contributions,
       spentPercent: income ? Math.round((expense * 100) / income) : 0,
       count,
     };

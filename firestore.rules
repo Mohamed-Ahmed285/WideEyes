@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function activeAccount(uid) {
+      let path = /databases/$(database)/documents/users/$(uid);
+      return exists(path) && !get(path).data.get('deleting', false);
+    }
+
+    match /users/{uid} {
+      allow read, delete: if owns(uid);
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['name']);
+      allow update: if owns(uid)
+        && (
+          (!resource.data.get('deleting', false)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'location', 'settings']))
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleting'])
+            && request.resource.data.deleting == true)
+        );
+
+      match /{records}/{recordId} {
+        allow read, delete: if owns(uid) && records in ['expenses', 'income', 'goals'];
+        allow create, update: if owns(uid)
+          && records in ['expenses', 'income', 'goals']
+          && activeAccount(uid);
+      }
+    }
+  }
+}

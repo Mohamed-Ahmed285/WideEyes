@@ -1,6 +1,7 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MessageService } from 'primeng/api';
 import { filter, map } from 'rxjs';
 import {
   LucideArrowDownLeft, LucideArrowUpRight, LucideBell, LucideChevronDown,
@@ -62,8 +63,19 @@ export class AppShell {
     () => this.nav.find(item => this.url().startsWith(item.path))?.label ?? '',
   );
 
-  protected logout(): void {
-    this.auth.logout();
-    this.router.navigateByUrl('/auth/login');
+  private readonly messages = inject(MessageService, { optional: true });
+
+  constructor() {
+    effect(() => {
+      if (!this.user()) void this.router.navigateByUrl('/auth/login');
+    });
+  }
+
+  protected async logout(): Promise<void> {
+    try {
+      await this.auth.logout();
+    } catch {
+      this.messages?.add({ severity: 'error', summary: 'Could not log out' });
+    }
   }
 }

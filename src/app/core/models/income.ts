@@ -1,7 +1,7 @@
 import { PaymentMethod } from './expense';
 
 export interface Income {
-  id: number;
+  id: string;
   source: string;
   category: string;
   amount: number;

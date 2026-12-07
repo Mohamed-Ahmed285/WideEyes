@@ -65,8 +65,8 @@ const SORT_OPTIONS: Option<SortKey>[] = [
 ];
 
 const SORTERS: Record<SortKey, (a: Expense, b: Expense) => number> = {
-  newest: (a, b) => b.date.localeCompare(a.date) || b.id - a.id,
-  oldest: (a, b) => a.date.localeCompare(b.date) || a.id - b.id,
+  newest: (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id),
+  oldest: (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
   highest: (a, b) => b.amount - a.amount,
   lowest: (a, b) => a.amount - b.amount,
 };
@@ -116,6 +116,7 @@ const SORTERS: Record<SortKey, (a: Expense, b: Expense) => number> = {
 })
 export class ExpensesPage {
   private readonly service = inject(ExpenseService);
+  protected readonly loading = this.service.loading;
 
   protected readonly pageSize = PAGE_SIZE;
   protected readonly amountOptions = AMOUNT_OPTIONS;
@@ -134,7 +135,7 @@ export class ExpensesPage {
   protected readonly page = signal(1);
 
   protected readonly monthOptions = computed<Option[]>(() => {
-    const months = [...new Set(this.service.items().map((e) => e.date.slice(0, 7)))]
+    const months = [...new Set([DEFAULT_MONTH, ...this.service.items().map((e) => e.date.slice(0, 7))])]
       .sort()
       .reverse();
     return [
@@ -297,7 +298,7 @@ export class ExpensesPage {
   });
 
   /** View / edit / delete / row menu. These open popups, which we add later. */
-  protected onAction(kind: 'view' | 'edit' | 'delete' | 'menu', id: number, event?: Event): void {
+  protected onAction(kind: 'view' | 'edit' | 'delete' | 'menu', id: string, event?: Event): void {
     switch (kind) {
       case 'view':
         this.dialogs.open('expense-details', id);

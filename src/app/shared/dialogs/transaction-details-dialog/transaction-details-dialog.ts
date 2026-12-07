@@ -63,7 +63,7 @@ interface Normalized {
 })
 export class TransactionDetailsDialog {
   readonly kind = input.required<TxKind>();
-  readonly id = input.required<number>();
+  readonly id = input.required<string>();
 
   protected readonly dialogs = inject(DialogService);
   private readonly expenses = inject(ExpenseService);

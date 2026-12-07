@@ -49,7 +49,7 @@
 
     <div class="dlg__footer">
       <button type="button" class="btn btn--ghost" (click)="dialogs.close()">Cancel</button>
-      <button type="submit" class="btn btn--dark">Add contribution</button>
+      <button type="submit" class="btn btn--dark" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Add contribution' }}</button>
     </div>
   </form>
 </app-dialog-shell>
