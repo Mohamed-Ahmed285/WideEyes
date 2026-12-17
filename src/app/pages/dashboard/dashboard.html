@@ -10,7 +10,12 @@
 
 <div class="toolbar">
   <span class="btn btn--ghost"><svg lucideCalendar [size]="16"></svg> {{ monthLabel() }}</span>
-  <span class="note">Amounts shown in {{ currency() }}</span>
+  <div class="toolbar__right">
+    <span class="note">Amounts shown in {{ currency() }}</span>
+    <button type="button" class="btn btn--ghost" [disabled]="reporting()" (click)="downloadReport()">
+      <svg lucideDownload [size]="16"></svg> {{ reporting() ? 'Preparing…' : 'Download report' }}
+    </button>
+  </div>
 </div>
 
 @if (loading()) { <p class="note" role="status">Loading your records…</p> }

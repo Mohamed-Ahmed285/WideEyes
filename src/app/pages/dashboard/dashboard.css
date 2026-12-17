@@ -13,6 +13,18 @@
   height: 40px;
 }
 
+.toolbar__right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (max-width: 639px) {
+  .toolbar__right .note {
+    display: none;
+  }
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -28,7 +40,7 @@
   margin-bottom: 24px;
 }
 
-.grid > .panel {
+.grid>.panel {
   min-width: 0;
 }
 

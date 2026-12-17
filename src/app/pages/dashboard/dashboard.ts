@@ -1,9 +1,9 @@
 import { RouterLink } from '@angular/router';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { UIChart } from 'primeng/chart';
 import {
   LucideArrowDownLeft, LucideArrowUpRight, LucideCalendar, LucideEllipsis,
-  LucideIcon, LucideLock, LucidePiggyBank, LucidePlus, LucideWallet,
+  LucideIcon, LucideLock, LucidePiggyBank, LucidePlus, LucideWallet,LucideDownload,
 } from '@lucide/angular';
 import { findCategory, GOAL_ICONS } from '../../core/constants/categories';
 import { Tone, TONE_HEX } from '../../core/constants/palette';
@@ -14,7 +14,8 @@ import { MoneyPipe, currencySymbol, formatMoney } from '../../shared/pipes/money
 import { formatDay, formatPercent ,formatShortDay } from '../../shared/utils/date.utils';
 import { displaySettings } from '../../core/state/display-settings';
 import { DialogService } from '../../core/services/dialog.service';
-
+import { MessageService } from 'primeng/api';
+import { ReportService } from '../../core/services/report.service';
 
 interface StatCardData {
   label: string;
@@ -28,7 +29,7 @@ interface StatCardData {
   selector: 'app-dashboard',
   imports: [
     RouterLink, MoneyPipe, UIChart, IconBadge, StatCard,
-    LucidePlus, LucideCalendar, LucideEllipsis, LucideLock,
+    LucidePlus, LucideCalendar, LucideEllipsis, LucideLock, LucideDownload,
   ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
@@ -45,6 +46,9 @@ export class Dashboard {
   protected readonly stats = this.dash.stats;
   protected readonly loading = this.dash.loading;
   protected readonly currency = computed(() => displaySettings().currency);
+  private readonly report = inject(ReportService);
+  private readonly messages = inject(MessageService);
+  protected readonly reporting = signal(false);
 
   protected readonly cards = computed<StatCardData[]>(() => {
     const s = this.dash.stats();
@@ -129,4 +133,23 @@ export class Dashboard {
   protected readonly goals = computed(() =>
     this.dash.goals().map(g => ({ ...g, iconComponent: GOAL_ICONS[g.icon], dueLabel: formatDay(g.dueDate) })),
   );
+
+  // =======================download report -----
+   protected async downloadReport(): Promise<void> {
+    if (this.reporting()) return;
+    if (this.loading()) {
+      this.messages.add({ severity: 'info', summary: 'Still loading your records', detail: 'Try again in a moment.', life: 3000 });
+      return;
+    }
+
+    this.reporting.set(true);
+    try {
+      await this.report.downloadPdf();
+      this.messages.add({ severity: 'success', summary: 'Report downloaded', detail: `Your ${this.monthLabel()} report is ready.`, life: 3500 });
+    } catch {
+      this.messages.add({ severity: 'error', summary: 'Couldn’t create the report', detail: 'Please try again.', life: 4500 });
+    } finally {
+      this.reporting.set(false);
+    }
+  }
 }
