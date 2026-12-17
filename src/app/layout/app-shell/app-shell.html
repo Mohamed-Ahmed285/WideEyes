@@ -33,14 +33,14 @@
       <h2 class="topbar__title">{{ pageTitle() }}</h2>
 
       <div class="topbar__actions">
-        <button type="button" class="icon-btn" aria-label="Notifications">
+        <!-- <button type="button" class="icon-btn" aria-label="Notifications">
           <svg lucideBell [size]="20"></svg>
-        </button>
-        <button type="button" class="user-chip" aria-label="Account menu">
+        </button> -->
+        <a routerLink="/settings" class="user-chip" aria-label="Account menu">
           <span class="avatar">{{ initials() }}</span>
           <span class="user-chip__name">{{ user()?.name }}</span>
-          <svg lucideChevronDown class="user-chip__chevron" [size]="16"></svg>
-        </button>
+          <!-- <svg lucideChevronDown class="user-chip__chevron" [size]="16"></svg> -->
+        </a>
       </div>
     </header>
 
