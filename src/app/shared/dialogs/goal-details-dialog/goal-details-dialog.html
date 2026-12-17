@@ -21,6 +21,10 @@
     </div>
   </div>
 
+  @if (v.goal.notes) {
+  <p class="gd__notes"><strong>Notes</strong>{{ v.goal.notes }}</p>
+  }
+
   <h3 class="gd__h">Contribution history</h3>
   <dl class="gd__rows">
     @for (r of v.rows; track $index) {

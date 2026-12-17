@@ -26,7 +26,8 @@ import { formatDay, formatShortDay, monthName } from '../../utils/date.utils';
     .bar { height: 6px; border-radius: 99px; background: #eee; overflow: hidden; }
     .bar span { display: block; height: 100%; border-radius: inherit; }
     .gd__foot { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11.5px; color: var(--we-muted); }
-
+    .gd__notes { margin: 16px 0 0; font-size: 13px; line-height: 1.6; color: var(--we-muted); white-space: pre-line; }
+    .gd__notes strong { display: block; margin-bottom: 4px; font-size: 12px; color: var(--we-ink); }
     .gd__h { margin: 24px 0 4px; font-size: 13px; font-weight: 700; }
     .gd__rows { margin: 0; }
     .gd__rows div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 12.5px; }
