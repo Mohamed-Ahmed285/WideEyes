@@ -17,4 +17,4 @@ export const firestore = initializeFirestore(app, {
   // IndexedDB keeps queued writes across reloads. The tab manager coordinates writes across tabs.
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
-export const userCollections = ['expenses', 'income', 'goals'] as const;
+export const userCollections = ['expenses', 'income', 'goals', 'budgets'] as const;

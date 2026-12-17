@@ -15,7 +15,65 @@
   <app-stat-card [label]="c.label" [value]="c.value" [caption]="c.caption" [icon]="c.icon" [tone]="c.tone" />
   }
 </section>
+<section class="panel budget" aria-labelledby="budget-title">
+  <header class="panel__head">
+    <h2 id="budget-title">{{ budgetMonthName }} budget</h2>
+    @if (budget()) {
+    <button type="button" class="btn btn--ghost btn--sm" (click)="openBudget()">
+      <svg lucidePencil [size]="14"></svg> Edit budget
+    </button>
+    }
+  </header>
 
+  @if (budget(); as b) {
+  <div class="budget__total">
+    <div>
+      <p class="budget__label">Spent so far</p>
+      <p class="budget__amount">{{ b.spent | money }} <span>of {{ b.total | money }}</span></p>
+    </div>
+    <span class="chip" [class]="'chip chip--' + b.state">{{ b.stateLabel }}</span>
+  </div>
+  <div [class]="'bar bar--' + b.state" role="progressbar" aria-label="Budget used" [attr.aria-valuenow]="b.width"
+    aria-valuemin="0" aria-valuemax="100">
+    <span [style.width.%]="b.width"></span>
+  </div>
+  <p class="budget__foot"><span>{{ b.percentLabel }}</span><span>{{ b.remainingLabel }}</span></p>
+
+  @if (b.lines.length) {
+  <ul class="budget__lines">
+    @for (l of b.lines; track l.category) {
+    <li class="bl">
+      <app-icon-badge [icon]="l.icon" [tone]="l.tone" [size]="32" />
+      <div class="bl__main">
+        <div class="bl__row">
+          <strong>{{ l.category }}</strong>
+          <span>{{ l.spent | money }} / {{ l.limit | money }}</span>
+        </div>
+        <div [class]="'bar bar--' + l.state" role="progressbar" [attr.aria-label]="l.category + ' budget used'"
+          [attr.aria-valuenow]="l.width" aria-valuemin="0" aria-valuemax="100">
+          <span [style.width.%]="l.width"></span>
+        </div>
+        <small [class]="'bl__note bl__note--' + l.state">{{ l.note }}</small>
+      </div>
+    </li>
+    }
+  </ul>
+  }
+  @if (b.unbudgeted > 0) {
+  <p class="note" style="margin: 16px 0 0">
+    Plus {{ b.unbudgeted | money }} spent in categories without a limit.
+  </p>
+  }
+  } @else {
+  <div class="budget__empty">
+    <strong>A budget gives your month a shape.</strong>
+    <p>Set a monthly total and a limit for each category to see how you’re tracking.</p>
+    <button type="button" class="btn btn--dark" (click)="openBudget()">
+      <svg lucidePlus [size]="16"></svg> Create budget
+    </button>
+  </div>
+  }
+</section>
 <section class="panel">
   <header class="panel__head">
     <h2>Expense history</h2>

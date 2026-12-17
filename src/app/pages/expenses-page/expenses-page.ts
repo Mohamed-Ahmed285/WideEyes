@@ -34,6 +34,7 @@ import {
 import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
 import { DialogService } from '../../core/services/dialog.service';
+import { BudgetService } from '../../core/services/budget.service';
 
 interface Option<T = string> {
   label: string;
@@ -112,6 +113,37 @@ const SORTERS: Record<SortKey, (a: Expense, b: Expense) => number> = {
       font-size: 13px;
       color: var(--we-muted);
     }
+
+    .btn--sm { height: 36px; padding: 0 14px; font-size: 13px; }
+    .budget { margin-bottom: 24px; }
+    .budget__total { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
+    .budget__label { margin: 0; font-size: 12px; color: var(--we-muted); }
+    .budget__amount { margin: 4px 0 0; font-family: var(--font-heading); font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+    .budget__amount span { font-size: 14px; font-weight: 500; color: var(--we-muted); letter-spacing: 0; }
+    .budget__foot { display: flex; justify-content: space-between; margin: 10px 0 0; font-size: 12px; color: var(--we-muted); }
+    .chip { padding: 3px 10px; border-radius: 6px; font-size: 11px; white-space: nowrap; }
+    .chip--ok { background: #e6f6e6; color: #1f6b1f; }
+    .chip--warn { background: #fff1d6; color: #8a5a00; }
+    .chip--over { background: #fde8ea; color: #b3261e; }
+    .bar { height: 8px; margin-top: 14px; border-radius: 99px; background: #f0f0f0; overflow: hidden; }
+    .bar span { display: block; height: 100%; border-radius: inherit; }
+    .bar--ok span { background: var(--we-green); }
+    .bar--warn span { background: var(--we-peach); }
+    .bar--over span { background: var(--we-danger); }
+    .budget__lines { list-style: none; margin: 24px 0 0; padding: 20px 0 0; border-top: 1px solid var(--we-border);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; }
+    .bl { display: flex; gap: 12px; }
+    .bl__main { flex: 1; min-width: 0; }
+    .bl__row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+    .bl__row span { color: var(--we-muted); }
+    .bl .bar { height: 6px; margin-top: 8px; }
+    .bl__note { display: block; margin-top: 6px; font-size: 11.5px; color: var(--we-muted); }
+    .bl__note--over { color: var(--we-danger); }
+    .budget__empty { padding: 28px 0 8px; text-align: center; }
+    .budget__empty strong { display: block; font-family: var(--font-heading); font-size: 18px; }
+    .budget__empty p { margin: 8px 0 18px; font-size: 13px; color: var(--we-muted); }
+    @media (max-width: 639px) { .budget__lines { grid-template-columns: 1fr; } }
+
   `,
 })
 export class ExpensesPage {
@@ -264,6 +296,35 @@ export class ExpensesPage {
       },
     ];
   });
+
+    // ---------- Monthly budget (always about the current month) ----------
+  private readonly budgets = inject(BudgetService);
+  protected readonly budgetMonthName = monthName(DEFAULT_MONTH);
+
+  protected readonly budget = computed(() => {
+    const s = this.budgets.summary(DEFAULT_MONTH);
+    if (!s) return null;
+
+    const stateLabel = { ok: 'On track', warn: 'Close to limit', over: 'Over budget' } as const;
+    const left = (remaining: number) =>
+      remaining >= 0 ? `${formatMoney(remaining)} left` : `${formatMoney(-remaining)} over`;
+
+    return {
+      ...s,
+      stateLabel: stateLabel[s.state],
+      width: Math.min(100, s.percent),
+      percentLabel: `${Math.round(s.percent)}% used`,
+      remainingLabel: left(s.remaining),
+      lines: s.lines.map((l) => {
+        const meta = findCategory(l.category);
+        return { ...l, icon: meta.icon, tone: meta.tone, width: Math.min(100, l.percent), note: left(l.remaining) };
+      }),
+    };
+  });
+
+  protected openBudget(): void {
+    this.dialogs.open('budget-form');
+  }
 
   // ---------- "Your spending, in perspective" ----------
   protected readonly insight = computed(() => {

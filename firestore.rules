@@ -23,10 +23,10 @@ service cloud.firestore {
         );
 
       match /{records}/{recordId} {
-        allow read, delete: if owns(uid) && records in ['expenses', 'income', 'goals'];
+        allow read, delete: if owns(uid) && records in ['expenses', 'income', 'goals', 'budgets'];
         allow create, update: if owns(uid)
-          && records in ['expenses', 'income', 'goals']
-          && activeAccount(uid);
+        && records in ['expenses', 'income', 'goals', 'budgets']
+        && activeAccount(uid);
       }
     }
   }

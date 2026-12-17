@@ -13,7 +13,9 @@ export type DialogType =
   | 'goal-form'
   | 'goal-details'
   | 'goal-contribution'
-  | 'goal-delete';
+  | 'goal-delete'
+  | 'budget-form'
+  | 'budget-delete';
 
 export interface DialogState {
   type: DialogType;

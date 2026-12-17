@@ -1,0 +1,56 @@
+<app-dialog-shell [eyebrow]="monthLabel + ' · Monthly budget'" [title]="editing() ? 'Edit Budget' : 'Create Budget'"
+  [subtitle]="subtitle()" (closed)="dialogs.close()">
+  <form class="we-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="dlg-grid">
+      <div class="we-field span-2">
+        <label class="we-label" for="total">Total budget ({{ currency() }})</label>
+        <p-inputnumber inputId="total" formControlName="total" mode="decimal" [minFractionDigits]="2"
+          [maxFractionDigits]="2" [min]="0" [locale]="numberLocale()" placeholder="0.00" />
+        @if (f.total.touched && f.total.invalid) {
+        <small class="we-error">Enter a budget greater than zero.</small>
+        }
+        <small class="we-hint">
+          Income recorded this month: {{ incomeThisMonth() | money }} · Spent last month: {{ lastMonthSpent() | money }}
+        </small>
+        @if (aboveIncome()) {
+        <small class="we-hint bd__warn">This is more than the income you’ve recorded this month so far.</small>
+        }
+      </div>
+
+      <div class="span-2"><span class="we-label">Category limits (optional)</span></div>
+
+      <div class="bd__limits span-2" formArrayName="limits">
+        @for (c of categories; track c.name; let i = $index) {
+        <div class="we-field">
+          <label class="we-label" [attr.for]="'limit-' + i">{{ c.name }}</label>
+          <p-inputnumber [inputId]="'limit-' + i" [formControlName]="i" mode="decimal" [minFractionDigits]="2"
+            [maxFractionDigits]="2" [min]="0" [locale]="numberLocale()" placeholder="No limit" />
+          @if (limit(i).touched && limit(i).invalid) {
+          <small class="we-error">Enter an amount above zero, or leave it blank.</small>
+          }
+        </div>
+        }
+      </div>
+
+      @if (form.hasError('overAllocated')) {
+      <small class="we-error span-2">Your category limits add up to more than the total budget.</small>
+      }
+    </div>
+
+    <div class="bd__preview" [class.is-over]="preview().over">
+      <p>{{ preview().text }}</p>
+      <div class="bar"><span [style.width.%]="preview().percent"></span></div>
+    </div>
+
+    <div class="dlg__footer">
+      <button type="button" class="btn btn--ghost" (click)="dialogs.close()">Cancel</button>
+      <button type="submit" class="btn btn--dark" [disabled]="saving() || loading()">
+        {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Create budget' }}
+      </button>
+    </div>
+
+    @if (editing()) {
+    <button type="button" class="bd__delete" (click)="remove()">Delete budget</button>
+    }
+  </form>
+</app-dialog-shell>

@@ -9,6 +9,8 @@ import { GoalFormDialog } from '../goal-form-dialog/goal-form-dialog';
 import { IncomeFormDialog } from '../income-form-dialog/income-form-dialog';
 import { TransactionChooserDialog } from '../transaction-chooser-dialog/transaction-chooser-dialog';
 import { TransactionDetailsDialog } from '../transaction-details-dialog/transaction-details-dialog';
+import { BudgetFormDialog } from '../budget-form-dialog/budget-form-dialog';
+import { DeleteBudgetDialog } from '../delete-budget-dialog/delete-budget-dialog';
 
 /** Renders whichever dialog DialogService says is open. Lives once, in the app shell. */
 @Component({
@@ -16,7 +18,7 @@ import { TransactionDetailsDialog } from '../transaction-details-dialog/transact
   imports: [
     TransactionChooserDialog, ExpenseFormDialog, IncomeFormDialog,
     TransactionDetailsDialog, DeleteTransactionDialog,
-    GoalFormDialog, GoalDetailsDialog, GoalContributionDialog, DeleteGoalDialog,
+    GoalFormDialog, GoalDetailsDialog, GoalContributionDialog, DeleteGoalDialog,BudgetFormDialog,DeleteBudgetDialog,
   ],
   template: `
     @for (s of current(); track s) {
@@ -32,6 +34,8 @@ import { TransactionDetailsDialog } from '../transaction-details-dialog/transact
         @case ('goal-details') { <app-goal-details-dialog [id]="s.id!" /> }
         @case ('goal-contribution') { <app-goal-contribution-dialog [id]="s.id!" /> }
         @case ('goal-delete') { <app-delete-goal-dialog [id]="s.id!" /> }
+        @case ('budget-form') { <app-budget-form-dialog /> }
+        @case ('budget-delete') { <app-delete-budget-dialog [id]="s.id!" /> }
       }
     }
   `,
