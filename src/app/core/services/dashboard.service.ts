@@ -103,7 +103,7 @@ export class DashboardService {
       .slice(0, 2)
       .map(g => {
         const { percent, label } = goalProgress(g.currentAmount, g.targetAmount);
-        return { ...g, percent, progressLabel: label, remaining: g.targetAmount - g.currentAmount };
+        return { ...g, percent, progressLabel: label, remaining: Math.max(0, g.targetAmount - g.currentAmount) };
       }),
   );
 }

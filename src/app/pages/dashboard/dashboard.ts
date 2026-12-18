@@ -1,20 +1,22 @@
 import { RouterLink } from '@angular/router';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { UIChart } from 'primeng/chart';
+import { Menu } from 'primeng/menu';
 import {
   LucideArrowDownLeft, LucideArrowUpRight, LucideCalendar, LucideEllipsis,
-  LucideIcon, LucideLock, LucidePiggyBank, LucidePlus, LucideWallet,LucideDownload,
+  LucideIcon, LucideLock, LucidePiggyBank, LucidePlus, LucideTarget, LucideWallet, LucideDownload,
 } from '@lucide/angular';
 import { findCategory, GOAL_ICONS } from '../../core/constants/categories';
 import { Tone, TONE_HEX } from '../../core/constants/palette';
 import { DashboardService } from '../../core/services/dashboard.service';
+import { GoalService } from '../../core/services/goal.service';
 import { IconBadge } from '../../shared/components/icon-badge/icon-badge';
 import { StatCard } from '../../shared/components/stat-card/stat-card';
 import { MoneyPipe, currencySymbol, formatMoney } from '../../shared/pipes/money.pipe';
-import { formatDay, formatPercent ,formatShortDay } from '../../shared/utils/date.utils';
+import { formatDay, formatPercent, formatShortDay } from '../../shared/utils/date.utils';
 import { displaySettings } from '../../core/state/display-settings';
 import { DialogService } from '../../core/services/dialog.service';
-import { MessageService } from 'primeng/api';
+import { MenuItem, MessageService } from 'primeng/api';
 import { ReportService } from '../../core/services/report.service';
 
 interface StatCardData {
@@ -28,7 +30,7 @@ interface StatCardData {
 @Component({
   selector: 'app-dashboard',
   imports: [
-    RouterLink, MoneyPipe, UIChart, IconBadge, StatCard,
+    RouterLink, MoneyPipe, UIChart, Menu, IconBadge, StatCard,
     LucidePlus, LucideCalendar, LucideEllipsis, LucideLock, LucideDownload,
   ],
   templateUrl: './dashboard.html',
@@ -47,7 +49,10 @@ export class Dashboard {
   protected readonly loading = this.dash.loading;
   protected readonly currency = computed(() => displaySettings().currency);
   private readonly report = inject(ReportService);
+  private readonly goalService = inject(GoalService);
   private readonly messages = inject(MessageService);
+  private readonly goalMenu = viewChild.required<Menu>('goalMenu');
+  protected goalMenuItems: MenuItem[] = [];
   protected readonly reporting = signal(false);
 
   protected readonly cards = computed<StatCardData[]>(() => {
@@ -131,8 +136,36 @@ export class Dashboard {
   );
 
   protected readonly goals = computed(() =>
-    this.dash.goals().map(g => ({ ...g, iconComponent: GOAL_ICONS[g.icon], dueLabel: formatDay(g.dueDate) })),
+    this.dash.goals().map(g => ({ ...g, iconComponent: GOAL_ICONS[g.icon] ?? LucideTarget, dueLabel: formatDay(g.dueDate) })),
   );
+
+  protected openGoalMenu(id: string, event: Event): void {
+    this.goalMenuItems = [
+      { label: 'Add contribution', command: () => this.dialogs.open('goal-contribution', id) },
+      { label: 'View details', command: () => this.dialogs.open('goal-details', id) },
+      { label: 'Edit goal', command: () => this.dialogs.open('goal-form', id) },
+      { label: 'Mark complete', command: () => this.markGoalComplete(id) },
+      { label: 'Delete goal', styleClass: 'menu-danger', command: () => this.dialogs.open('goal-delete', id) },
+    ];
+    this.goalMenu().toggle(event);
+  }
+
+  private async markGoalComplete(id: string): Promise<void> {
+    const goal = this.goalService.items().find(g => g.id === id);
+    if (!goal) return;
+    try {
+      await this.goalService.markComplete(id);
+    } catch (error) {
+      this.messages.add({ severity: 'error', summary: 'Could not complete goal', detail: (error as Error).message });
+      return;
+    }
+    this.messages.add({
+      severity: 'success',
+      summary: 'Goal completed',
+      detail: `${goal.name} is now one of your wins.`,
+      life: 4000,
+    });
+  }
 
   // =======================download report -----
    protected async downloadReport(): Promise<void> {

@@ -125,7 +125,8 @@
         <h3>{{ g.name }}</h3>
         <small>Due {{ g.dueLabel }}</small>
       </div>
-      <button type="button" class="goal__menu" aria-label="Goal options">
+      <button type="button" class="goal__menu" [attr.aria-label]="'Options for ' + g.name"
+        (click)="openGoalMenu(g.id, $event)">
         <svg lucideEllipsis [size]="18"></svg>
       </button>
     </div>
@@ -143,3 +144,5 @@
 </section>
 
 <p class="privacy"><svg lucideLock [size]="14"></svg> Your finances, for your eyes only.</p>
+
+<p-menu #goalMenu [model]="goalMenuItems" [popup]="true" appendTo="body" />
