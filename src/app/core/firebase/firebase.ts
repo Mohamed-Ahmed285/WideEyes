@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
+import { initializeFirestore } from 'firebase/firestore';
 
 const app = initializeApp({
   apiKey: 'AIzaSyBYlwZCWMViI7kvgHGRPndIov4H8FLzr4w',
@@ -14,7 +14,5 @@ const app = initializeApp({
 export const firebaseAuth = getAuth(app);
 export const firestore = initializeFirestore(app, {
   ignoreUndefinedProperties: true,
-  // IndexedDB keeps queued writes across reloads. The tab manager coordinates writes across tabs.
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
 export const userCollections = ['expenses', 'income', 'goals', 'budgets'] as const;
